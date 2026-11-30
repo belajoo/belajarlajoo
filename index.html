@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Belajoo" />
+  <link rel="apple-touch-icon" href="images/logo_belajoo.png" />
+  <title>Belajoo - Belajar SD Kelas 1–6 & Gaya Dino!</title>
+  <style>
+    :root {
+      --bg-purple: #671398;
+      --bg-purple-light: #7D1CB5;
+      --active-highlight: #9D28DB;
+      --cream-bg: #FCFBF4;
+      --text-dark: #310A49;
+      --body-text: #3D3540;
+      --yellow-fill: #FFF58C;
+      --yellow-border: #FFD600;
+      --yellow-shadow: #D99B00;
+      --pink-btn: #F99BC9;
+      --pink-text: #5A1638;
+      --green-btn: #A7F597;
+      --green-text: #1A4D14;
+      --blue-card: #D2E8FF;
+      --blue-answer: #BCE0FD;
+      --navy-card: #0A3D73;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    input {
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--cream-bg);
+    }
+
+    /* Portrait Hint Overlay for Phones */
+    #rotate-warning {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle, var(--bg-purple-light), var(--bg-purple));
+      color: #fff;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    @media screen and (orientation: portrait) and (max-width: 600px) {
+      #rotate-warning {
+        display: flex;
+      }
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= LAYERED DINO CHARACTER ================= */
+    .dino-stage {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      display: inline-block;
+      pointer-events: none;
+    }
+    .dino-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .dino-back-arm { transform-origin: 62% 56%; }
+    .dino-tail { transform-origin: 36% 72%; }
+    .dino-left-leg { transform-origin: 54% 78%; }
+    .dino-right-leg { transform-origin: 46% 78%; }
+    .dino-front-arm { transform-origin: 56% 58%; }
+
+    @keyframes armWalkFront {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes armWalkBack {
+      0%, 100% { transform: rotate(16deg); }
+      50% { transform: rotate(-16deg); }
+    }
+    @keyframes legWalkLeft {
+      0%, 100% { transform: rotate(18deg) translateY(-4px); }
+      50% { transform: rotate(-18deg) translateY(0px); }
+    }
+    @keyframes legWalkRight {
+      0%, 100% { transform: rotate(-18deg) translateY(0px); }
+      50% { transform: rotate(18deg) translateY(-4px); }
+    }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(10deg); }
+    }
+    @keyframes armCheerFront {
+      0%, 100% { transform: rotate(-34deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes armCheerBack {
+      0%, 100% { transform: rotate(14deg); }
+      50% { transform: rotate(-28deg); }
+    }
+    @keyframes armThinkFront {
+      0%, 100% { transform: rotate(-26deg); }
+      50% { transform: rotate(-12deg); }
+    }
+    @keyframes dinoBodyHop {
+      0%, 100% { transform: translateY(0px) scaleY(0.95) scaleX(1.03); }
+      45% { transform: translateY(-22px) scaleY(1.04) scaleX(0.97); }
+      75% { transform: translateY(-4px) scaleY(1) scaleX(1); }
+    }
+
+    .anim-walking .dino-front-arm { animation: armWalkFront 0.56s ease-in-out infinite; }
+    .anim-walking .dino-back-arm { animation: armWalkBack 0.56s ease-in-out infinite; }
+    .anim-walking .dino-left-leg { animation: legWalkLeft 0.52s linear infinite; }
+    .anim-walking .dino-right-leg { animation: legWalkRight 0.52s linear infinite; }
+    .anim-walking .dino-tail { animation: tailWag 1.2s ease-in-out infinite; }
+
+    .anim-jumping { animation: dinoBodyHop 0.62s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+    .anim-jumping .dino-front-arm { animation: armCheerFront 0.62s ease-in-out infinite; }
+    .anim-jumping .dino-back-arm { animation: armCheerBack 0.62s ease-in-out infinite; }
+    .anim-jumping .dino-tail { animation: tailWag 0.62s ease-in-out infinite; }
+
+    .anim-cheering .dino-front-arm { animation: armCheerFront 0.52s ease-in-out infinite; }
+    .anim-cheering .dino-back-arm { animation: armCheerBack 0.52s ease-in-out infinite; }
+    .anim-cheering .dino-left-leg { animation: legWalkLeft 0.6s ease-in-out infinite; }
+    .anim-cheering .dino-right-leg { animation: legWalkRight 0.6s ease-in-out infinite; }
+    .anim-cheering .dino-tail { animation: tailWag 0.6s ease-in-out infinite; }
+
+    .anim-thinking .dino-front-arm { animation: armThinkFront 1.5s ease-in-out infinite; }
+    .anim-thinking .dino-tail { animation: tailWag 1.8s ease-in-out infinite; }
+
+    /* ================= AUTH SCREEN ================= */
+    #screen-auth {
+      flex-direction: row;
+      background: var(--cream-bg);
+    }
+    .auth-left {
+      width: 36%;
+      min-width: 295px;
+      background: linear-gradient(180deg, var(--bg-purple-light), var(--bg-purple));
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      overflow: hidden;
+    }
+    .auth-saved-list {
+      width: 100%;
+      flex: 1;
+      overflow: hidden;
+      margin: 6px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .auth-dino-hero {
+      width: min(340px, 88%, 50vh);
+      height: min(340px, 88%, 50vh);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(1.36);
+      transform-origin: center center;
+    }
+    .saved-acc-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+    }
+    .saved-acc-card:active { transform: scale(0.97); }
+
+    .auth-right {
+      flex: 1;
+      padding: 24px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .auth-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .tab-pill-group {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-pill {
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #EDE6F2;
+      color: var(--text-dark);
+      border: none;
+    }
+    .tab-pill.active {
+      background: var(--bg-purple);
+      color: #fff;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #C8B8D4;
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+      background: #fff;
+      color: var(--text-dark);
+    }
+    .form-input:focus {
+      border-color: var(--bg-purple);
+    }
+    .primary-yellow-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 50px;
+      background: var(--yellow-fill);
+      border: 2.5px solid var(--yellow-border);
+      color: var(--text-dark);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .primary-yellow-btn:active { transform: scale(0.98); }
+
+    /* ================= HOME SCREEN ================= */
+    #screen-home {
+      background: radial-gradient(circle at 25% 85%, var(--bg-purple-light), var(--bg-purple));
+      position: relative;
+      overflow: hidden;
+    }
+    .home-glow-1 {
+      position: absolute;
+      left: -14vh;
+      bottom: -34vh;
+      width: 102vh;
+      height: 102vh;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+    .home-glow-2 {
+      position: absolute;
+      left: -4vh;
+      bottom: -24vh;
+      width: 78vh;
+      height: 78vh;
+      border-radius: 50%;
+      background: rgba(255, 245, 140, 0.06);
+      pointer-events: none;
+    }
+    @keyframes floatDino {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .home-mascot {
+      position: absolute;
+      left: -65px;
+      bottom: -145px;
+      height: 118vh;
+      max-height: 860px;
+      object-fit: contain;
+      cursor: pointer;
+      animation: floatDino 3.6s ease-in-out infinite;
+    }
+   .home-greeting {
+      position: absolute;
+      left: 11.5%;
+      top: 12%;
+      color: #fff;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .home-greeting h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.8vw, 32px);
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(49, 10, 73, 0.35);
+    }
+    .home-bottom-actions {
+      position: absolute;
+      left: max(20px, env(safe-area-inset-left, 20px));
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    .badge-btn-purple {
+      background: rgba(74, 14, 112, 0.88);
+      border: 1.5px solid var(--yellow-fill);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .badge-btn-yellow {
+      background: var(--yellow-fill);
+      border: 1.5px solid var(--yellow-border);
+      color: var(--text-dark);
+      padding: 7px 14px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .home-right-menu {
+      position: absolute;
+      right: max(36px, env(safe-area-inset-right, 36px));
+      top: 0;
+      bottom: 0;
+      width: 48%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .home-logo {
+      height: clamp(82px, 19vh, 120px);
+      margin-bottom: 28px;
+      object-fit: contain;
+      animation: logoPulse 4.4s ease-in-out infinite;
+    }
+    .menu-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 340px;
+      max-width: 92%;
+    }
+    .menu-3d-btn {
+      position: relative;
+      width: 100%;
+      height: 66px;
+      border-radius: 50px;
+      background: var(--yellow-fill);
+      border: 3.5px solid var(--yellow-border);
+      box-shadow: 0 6px 0 var(--yellow-shadow);
+      color: var(--text-dark);
+      font-size: 23px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .menu-3d-btn:active {
+      transform: translateY(4px) scale(0.96);
+      box-shadow: 0 1px 0 var(--yellow-shadow);
+    }
+    #home-parkour-dino {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      top: -54px;
+      left: 24px;
+      z-index: 20;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.08s linear;
+    }
+
+    /* ================= SIDEBAR LAYOUT (MATERI, QUIZ, FLASHCARD) ================= */
+    .workspace-layout {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      background: var(--cream-bg);
+    }
+    .sidebar {
+      width: 205px;
+      height: 100%;
+      background: var(--bg-purple);
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      transition: width 0.22s ease, opacity 0.2s ease;
+      overflow: hidden;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      opacity: 0;
+    }
+    .sidebar-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 14px;
+    }
+    .hamburger-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mapel-item {
+      padding: 12px 18px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mapel-item.active {
+      background: var(--active-highlight);
+      font-weight: 800;
+    }
+    .sidebar-home-btn {
+      margin: 0 16px;
+      padding: 8px 12px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .main-area {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .floating-controls {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: none;
+      gap: 8px;
+      z-index: 30;
+    }
+    .sidebar.collapsed + .main-area .floating-controls {
+      display: flex;
+    }
+    .float-pill-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--bg-purple);
+      color: #fff;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ================= JENJANG SELECTION GRID (MATERI, QUIZ, FLASHCARD) ================= */
+    .jenjang-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 20px 34px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .sidebar.collapsed + .main-area .jenjang-container {
+      padding-left: 135px;
+    }
+    .jenjang-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .jenjang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-content: start;
+      align-items: start;
+      gap: 16px;
+      padding-bottom: 12px;
+    }
+    .jenjang-card {
+      background: #fff;
+      border: 2px solid #D8CBE0;
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+      height: fit-content;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .jenjang-card.completed {
+      background: #E8F5E9;
+      border-color: #4CAF50;
+    }
+    .jenjang-card.targeted {
+      background: #FFF8B8;
+      border: 3px solid var(--bg-purple);
+      transform: scale(1.04);
+    }
+    .jenjang-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .kelas-chip {
+      background: var(--bg-purple);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .status-chip {
+      background: #FFF89A;
+      color: var(--text-dark);
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .status-chip.done {
+      background: var(--green-btn);
+      color: var(--green-text);
+    }
+    .jenjang-topic {
+      color: var(--text-dark);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 0;
+    }
+    .jenjang-dino-anchor {
+      width: 66px;
+      height: 66px;
+    }
+    .jenjang-jumping-dino {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    /* ================= ACTIVE CONTENT HEADER ================= */
+    .active-jenjang-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .ganti-kelas-btn {
+      background: var(--yellow-fill);
+      border: 1.5px solid var(--yellow-border);
+      color: var(--text-dark);
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ================= MATERI VIEW ================= */
+    .materi-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 36px 90px 34px;
+    }
+    .sidebar.collapsed + .main-area .materi-scroll {
+      padding-left: 135px;
+    }
+    .materi-title {
+      color: var(--text-dark);
+      font-size: 28px;
+      font-weight: 800;
+      margin: 4px 0 14px 0;
+    }
+    .materi-body {
+      color: var(--body-text);
+      font-size: 16.5px;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+    .btn-green-pill {
+      background: var(--green-btn);
+      color: var(--green-text);
+      border: none;
+      border-radius: 50px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .btn-green-pill.done {
+      background: var(--blue-card);
+      color: var(--navy-card);
+    }
+    .materi-patrol-dino {
+      position: absolute;
+      right: 40px;
+      bottom: 12px;
+      width: 82px;
+      height: 82px;
+      pointer-events: none;
+    }
+
+    /* ================= QUIZ VIEW ================= */
+    .quiz-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 36px;
+      overflow: hidden;
+    }
+    .sidebar.collapsed + .main-area .quiz-container {
+      padding-left: 135px;
+    }
+    .quiz-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 95px;
+    }
+    .quiz-question-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+    .quiz-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+      padding-left: 28px;
+    }
+    .quiz-option-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFF89A;
+      border: 2px solid transparent;
+      border-radius: 50px;
+      padding: 6px 14px 6px 6px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .quiz-option-pill:active { transform: scale(0.98); }
+    .quiz-option-pill.correct {
+      background: #B9F6CA;
+      border-color: #2E7D32;
+    }
+    .quiz-option-pill.wrong {
+      background: #FFCDD2;
+      border-color: #C62828;
+    }
+    .quiz-option-pill.dimmed {
+      opacity: 0.6;
+    }
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #FDE64B;
+      color: var(--text-dark);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .quiz-option-pill.correct .option-letter {
+      background: #4CAF50;
+      color: #fff;
+    }
+    .quiz-option-pill.wrong .option-letter {
+      background: #E53935;
+      color: #fff;
+    }
+
+    .nav-footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+    }
+    .btn-pink {
+      background: var(--pink-btn);
+      color: var(--pink-text);
+      border: none;
+      border-radius: 50px;
+      width: 165px;
+      height: 42px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pink:disabled { opacity: 0.4; cursor: default; }
+    .btn-green-nav {
+      background: var(--green-btn);
+      color: var(--green-text);
+      border: none;
+      border-radius: 50px;
+      width: 165px;
+      height: 42px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-green-nav:disabled { opacity: 0.4; cursor: default; }
+
+    .corner-helper-dino {
+      position: absolute;
+      right: 28px;
+      bottom: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .speech-bubble {
+      padding: 3px 10px;
+      border-radius: 50px;
+      border: 1.5px solid var(--text-dark);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-dark);
+      background: var(--yellow-fill);
+      margin-bottom: 2px;
+    }
+
+    /* ================= FLASHCARD VIEW ================= */
+    .flashcard-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+    }
+    .flashcard-wrapper {
+      position: relative;
+      width: 72%;
+      height: 84%;
+      cursor: pointer;
+    }
+    .flashcard-shadow-back {
+      position: absolute;
+      inset: 0;
+      transform: translate(-10px, -10px);
+      background: var(--navy-card);
+      border-radius: 22px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 22px;
+      border: 1.5px solid #2B3A4A;
+      padding: 18px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+    .flashcard-front {
+      background: var(--blue-card);
+    }
+    .flashcard-back {
+      background: var(--blue-answer);
+      transform: rotateY(180deg);
+    }
+
+    /* ================= DRESS-UP & PROFILE SCREENS ================= */
+    .split-screen {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      background: var(--cream-bg);
+    }
+    .split-left-purple {
+      width: 280px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--bg-purple-light), var(--bg-purple));
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .split-right-content {
+      flex: 1;
+      height: 100%;
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .dressup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      align-content: start;
+      align-items: start;
+      gap: 14px;
+      overflow-y: auto;
+      padding: 6px 2px;
+      flex: 1;
+    }
+    .item-tile {
+      background: #fff;
+      border: 1.5px solid #E0D7E6;
+      border-radius: 18px;
+      padding: 12px 10px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .item-tile:active { transform: scale(0.96); }
+    .item-tile.equipped {
+      background: #FFF8B8;
+      border: 2.5px solid var(--bg-purple);
+    }
+    .item-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background: #F3ECF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .item-thumb img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+    }
+
+    .kelas-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+    .kelas-filter-pill {
+      padding: 5px 13px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid var(--yellow-border);
+      background: #FFF89A;
+      color: var(--text-dark);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .kelas-filter-pill.active {
+      background: var(--bg-purple);
+      border-color: var(--bg-purple);
+      color: #fff;
+    }
+
+    /* ================= IRIS WIPE OVERLAY ================= */
+    #iris-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="rotate-warning">
+    <div style="font-size: 46px; margin-bottom: 12px;">📱↻</div>
+    <h2 style="margin: 0 0 8px 0;">Putar Layar ke Landscape</h2>
+    <p style="margin: 0; opacity: 0.85; font-size: 14px;">Belajoo dirancang khusus untuk tampilan layar mendatar (landscape) agar belajar lebih nyaman!</p>
+  </div>
+
+  <div id="app">
+    <!-- ==================== 1. AUTH SCREEN ==================== -->
+    <div id="screen-auth" class="screen">
+      <div class="auth-left">
+        <div style="text-align: center; position: relative; z-index: 2;">
+          <img src="images/text_belajoo.png" alt="Belajoo" style="height: 58px; object-fit: contain;" />
+          <div style="font-size: 12.5px; opacity: 0.9; margin-top: 4px;">Belajar SD Kelas 1–6 & Gaya Dino!</div>
+        </div>
+        <div id="auth-saved-container" class="auth-saved-list"></div>
+        <div style="font-size: 11px; opacity: 0.72; position: relative; z-index: 2;">100% Offline • Tersimpan di Safari/Perangkat</div>
+      </div>
+
+      <div class="auth-right">
+        <div class="auth-header">
+          <h2 id="auth-form-title" style="margin: 0; color: var(--text-dark); font-size: 25px; font-weight: 800;">Buat Akun Baru</h2>
+          <div class="tab-pill-group">
+            <button id="tab-login" class="tab-pill" onclick="setAuthMode(false)">Masuk</button>
+            <button id="tab-register" class="tab-pill active" onclick="setAuthMode(true)">Daftar</button>
+          </div>
+        </div>
+
+        <input id="input-displayname" class="form-input" type="text" placeholder="Nama Panggilan (contoh: Nara)" />
+        <input id="input-username" class="form-input" type="text" placeholder="Username (tanpa spasi)" autocapitalize="none" />
+        <input id="input-password" class="form-input" type="password" placeholder="Password / PIN" />
+        <div id="auth-error" style="color: #C62828; font-size: 13px; font-weight: 600; min-height: 18px;"></div>
+        <button id="auth-submit-btn" class="primary-yellow-btn" onclick="handleAuthSubmit()">Buat Akun & Mulai Belajar</button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. HOME SCREEN ==================== -->
+    <div id="screen-home" class="screen">
+      <div class="home-glow-1"></div>
+      <div class="home-glow-2"></div>
+      <img src="images/maskot_homepage.png" alt="Maskot Dino" class="home-mascot" onclick="navigateTo('dressup')" />
+
+      <div class="home-greeting">
+        <h1 id="home-hello-text">Halo, Nara!</h1>
+        <svg width="46" height="40" viewBox="0 0 46 40" style="margin-left: 22px; margin-top: 4px;">
+          <path d="M 4 2 Q 6 34 42 36" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="home-bottom-actions">
+        <button class="badge-btn-purple" onclick="navigateTo('dressup')">Ganti Gaya Dino</button>
+        <button class="badge-btn-yellow" onclick="navigateTo('profile')">Akun & Progres</button>
+      </div>
+
+      <div class="home-right-menu">
+        <img src="images/text_belajoo.png" alt="Logo Belajoo" class="home-logo" />
+        <div class="menu-stack" id="home-menu-stack">
+          <div id="home-parkour-dino" onclick="navigateTo('dressup')"></div>
+          <button class="menu-3d-btn" onclick="openStudyMode('materi')">Materi</button>
+          <button class="menu-3d-btn" onclick="openStudyMode('quiz')">Quiz</button>
+          <button class="menu-3d-btn" onclick="openStudyMode('flashcard')">Flashcard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. STUDY WORKSPACE (MATERI / QUIZ / FLASHCARD) ==================== -->
+    <div id="screen-study" class="screen">
+      <div class="workspace-layout">
+        <div id="study-sidebar" class="sidebar">
+          <div>
+            <div class="sidebar-top-bar">
+              <button class="hamburger-btn" onclick="toggleSidebar(false)">☰</button>
+              <img src="images/text_belajoo.png" alt="Belajoo" style="height: 34px; cursor: pointer;" onclick="navigateTo('home')" />
+            </div>
+            <div style="height: 14px;"></div>
+            <div id="sidebar-mapel-list"></div>
+          </div>
+
+          <button class="sidebar-home-btn" onclick="navigateTo('home')">
+            <span>←</span>
+            <img src="images/logo_belajoo.png" alt="" style="width: 22px; height: 22px; border-radius: 6px;" />
+            <span>Home</span>
+          </button>
+        </div>
+
+        <div class="main-area" id="study-main-area">
+          <div class="floating-controls">
+            <button class="float-pill-btn" onclick="toggleSidebar(true)">☰</button>
+            <button class="float-pill-btn" onclick="navigateTo('home')">← Home</button>
+          </div>
+
+          <!-- Sub-view A: Jenjang Selection (Kelas 1 - 6) -->
+          <div id="view-jenjang" class="jenjang-container" style="display: none;">
+            <div class="jenjang-header">
+              <div>
+                <h2 style="margin: 0; color: var(--text-dark); font-size: 26px; font-weight: 800;">Pilih Jenjang Kelas SD</h2>
+                <div id="jenjang-subtitle" style="color: #6A5875; font-size: 13.5px; font-weight: 600;">Materi Belajar • Matematika</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div id="jenjang-bubble" class="speech-bubble" style="font-size: 12px; padding: 5px 12px;">Mau belajar kelas berapa?</div>
+                <div id="jenjang-dino-anchor" class="jenjang-dino-anchor"></div>
+              </div>
+            </div>
+
+            <div id="jenjang-grid" class="jenjang-grid"></div>
+            <div id="jenjang-jumping-dino" class="jenjang-jumping-dino"></div>
+          </div>
+
+          <!-- Sub-view B: Materi Content -->
+          <div id="view-materi" style="display: none; flex: 1; flex-direction: column; overflow: hidden; position: relative;">
+            <div class="materi-scroll" id="materi-scroll-box">
+              <div class="active-jenjang-bar">
+                <span id="materi-badge-info" class="kelas-chip">Matematika • Kelas 1 SD</span>
+                <button class="ganti-kelas-btn" onclick="resetSelectedKelas()">← Ganti Kelas</button>
+              </div>
+              <h1 id="materi-judul" class="materi-title"></h1>
+              <div id="materi-isi" class="materi-body"></div>
+              <button id="materi-done-btn" class="btn-green-pill" onclick="markCurrentMateriDone()">Tandai Selesai Dibaca</button>
+            </div>
+            <div id="materi-patrol-dino" class="materi-patrol-dino"></div>
+          </div>
+
+          <!-- Sub-view C: Quiz Content -->
+          <div id="view-quiz" class="quiz-container" style="display: none; position: relative;">
+            <div id="quiz-active-area" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+              <div class="active-jenjang-bar">
+                <span id="quiz-badge-info" class="kelas-chip">Matematika • Kelas 1 SD</span>
+                <button class="ganti-kelas-btn" onclick="resetSelectedKelas()">← Ganti Kelas</button>
+              </div>
+
+              <div class="quiz-body">
+                <div class="quiz-question-row">
+                  <div id="quiz-q-num" style="color: var(--text-dark); font-size: 24px; font-weight: 800;">1)</div>
+                  <div id="quiz-q-text" style="color: #3E2D47; font-size: 18px; font-weight: 600; line-height: 1.4;"></div>
+                </div>
+                <div id="quiz-options-grid" class="quiz-options-grid"></div>
+              </div>
+
+              <div class="nav-footer-bar">
+                <button id="quiz-prev-btn" class="btn-pink" onclick="prevQuizQuestion()">Sebelumnya</button>
+                <div id="quiz-counter" style="color: var(--text-dark); font-size: 18px; font-weight: 800;">1/5</div>
+                <button id="quiz-next-btn" class="btn-green-nav" onclick="nextQuizQuestion()">Berikutnya</button>
+              </div>
+
+              <div class="corner-helper-dino">
+                <div id="quiz-dino-bubble" class="speech-bubble">Hmm...</div>
+                <div id="quiz-helper-dino" style="width: 74px; height: 74px;"></div>
+              </div>
+            </div>
+
+            <div id="quiz-result-area" style="display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;">
+              <div id="quiz-result-bubble" class="speech-bubble" style="font-size: 13px; padding: 5px 14px; margin-bottom: 8px;">Yeay! Hebat banget!</div>
+              <div id="quiz-result-dino" style="width: 105px; height: 105px;"></div>
+              <h2 id="quiz-result-title" style="margin: 8px 0 4px 0; color: var(--text-dark); font-size: 23px; font-weight: 800;"></h2>
+              <div id="quiz-result-score" style="font-size: 36px; font-weight: 900; color: var(--bg-purple);">Skor Kamu: 100</div>
+              <div id="quiz-result-detail" style="color: #4A3D52; font-size: 14px; font-weight: 600; margin: 4px 0 18px 0;"></div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                <button class="btn-green-nav" style="width: auto; padding: 0 20px;" onclick="retryQuiz(false)">Ulangi Quiz</button>
+                <button class="ganti-kelas-btn" style="height: 42px; padding: 0 20px; font-size: 14px;" onclick="retryQuiz(true)">Acak Soal</button>
+                <button class="btn-pink" style="width: auto; padding: 0 20px;" onclick="resetSelectedKelas()">Ganti Kelas</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-view D: Flashcard Content -->
+          <div id="view-flashcard" class="quiz-container" style="display: none; position: relative;">
+            <div class="active-jenjang-bar">
+              <span id="flash-badge-info" class="kelas-chip">Matematika • Kelas 1 SD</span>
+              <button class="ganti-kelas-btn" onclick="resetSelectedKelas()">← Ganti Kelas</button>
+            </div>
+
+            <div class="flashcard-stage">
+              <div class="flashcard-wrapper" onclick="flipFlashcard()">
+                <div class="flashcard-shadow-back"></div>
+                <div id="flashcard-inner" class="flashcard-inner">
+                  <div class="flashcard-face flashcard-front">
+                    <div id="flash-front-topic" style="align-self: flex-end; font-size: 13px; font-weight: 700; color: #3E2D47;"></div>
+                    <div id="flash-front-text" style="font-size: 20px; font-weight: 700; color: #3E2D47; line-height: 1.45; padding: 0 12px;"></div>
+                    <div style="font-size: 13px; font-weight: 600; color: #3E2D47;">Tap untuk melihat jawaban</div>
+                  </div>
+                  <div class="flashcard-face flashcard-back">
+                    <div id="flash-back-topic" style="align-self: flex-end; font-size: 13px; font-weight: 700; color: #3E2D47;"></div>
+                    <div id="flash-back-text" style="font-size: 17.5px; font-weight: 700; color: #3E2D47; line-height: 1.45; padding: 0 12px;"></div>
+                    <div style="font-size: 13px; font-weight: 600; color: #3E2D47;">Tap untuk kembali ke pertanyaan</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="nav-footer-bar">
+              <button id="flash-prev-btn" class="btn-pink" onclick="prevFlashcard()">Sebelumnya</button>
+              <div id="flash-counter" style="color: var(--text-dark); font-size: 18px; font-weight: 800;">1/2</div>
+              <button id="flash-next-btn" class="btn-green-nav" onclick="nextFlashcard()">Berikutnya</button>
+            </div>
+
+            <div class="corner-helper-dino" style="right: 22px;">
+              <div id="flash-dino-bubble" class="speech-bubble" style="background: var(--green-btn); color: var(--green-text); border-color: var(--green-text);">Semangat!</div>
+              <div id="flash-helper-dino" style="width: 74px; height: 74px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. DRESS-UP SCREEN ==================== -->
+    <div id="screen-dressup" class="screen">
+      <div class="split-screen">
+        <div class="split-left-purple">
+          <button class="sidebar-home-btn" style="align-self: flex-start; margin: 0; position: relative; z-index: 2;" onclick="navigateTo('home')">← Selesai</button>
+          <div id="dressup-preview-dino" style="width: 245px; height: 245px; transform: scale(1.22); cursor: pointer;" onclick="bounceDressupDino()"></div>
+          <div style="display: flex; gap: 8px; width: 100%; position: relative; z-index: 2;">
+            <button class="btn-pink" style="flex: 1; height: 38px; font-size: 13px;" onclick="resetDinoOutfit()">Reset</button>
+            <button class="primary-yellow-btn" style="flex: 1; height: 38px; font-size: 13px; margin: 0;" onclick="randomizeDinoOutfit()">Acak Gaya</button>
+          </div>
+        </div>
+
+        <div class="split-right-content">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h2 style="margin: 0; color: var(--text-dark); font-size: 24px; font-weight: 800;">Dress-Up Dino</h2>
+              <div class="tab-pill-group">
+                <button id="dtab-Mata" class="tab-pill active" onclick="setDressupTab('Mata')">Mata</button>
+                <button id="dtab-Mulut" class="tab-pill" onclick="setDressupTab('Mulut')">Mulut</button>
+                <button id="dtab-Aksesori" class="tab-pill" onclick="setDressupTab('Aksesori')">Aksesori</button>
+              </div>
+            </div>
+            <div id="dressup-hint" style="color: #5A4E61; font-size: 13px; margin: 4px 0 10px 0;">Pilih ekspresi mata untuk dinomu:</div>
+          </div>
+
+          <div id="dressup-grid" class="dressup-grid"></div>
+          <button class="btn-green-nav" style="align-self: flex-end; margin-top: 10px; width: 185px;" onclick="navigateTo('home')">Simpan & Kembali</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. PROFILE & PROGRESS SCREEN ==================== -->
+    <div id="screen-profile" class="screen">
+      <div class="split-screen">
+        <div class="split-left-purple">
+          <button class="sidebar-home-btn" style="align-self: flex-start; margin: 0;" onclick="navigateTo('home')">← Home</button>
+          <div style="text-align: center; color: #fff;">
+            <div id="profile-dino-preview" style="width: 135px; height: 135px; margin: 0 auto;"></div>
+            <h2 id="profile-display-name" style="margin: 6px 0 2px 0; font-size: 22px; font-weight: 800;">Nara</h2>
+            <div id="profile-username" style="color: var(--yellow-fill); font-size: 13px; font-weight: 600;">@nara</div>
+          </div>
+          <button class="btn-pink" style="width: 100%; height: 40px; font-size: 13px;" onclick="logoutUser()">Ganti Akun / Keluar</button>
+        </div>
+
+        <div class="split-right-content">
+          <div style="flex: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h2 style="margin: 0; color: var(--text-dark); font-size: 25px; font-weight: 800;">Progres Belajar SD</h2>
+              <button class="tab-pill" onclick="resetUserProgress()">Reset Progres</button>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+              <div style="flex: 1; background: #FFF89A; border: 1.5px solid var(--yellow-border); border-radius: 16px; padding: 12px;">
+                <div style="font-size: 12px; color: var(--text-dark); font-weight: 600;">Total Modul Dibaca</div>
+                <div id="stat-total-materi" style="font-size: 20px; color: var(--text-dark); font-weight: 800;">0 / 18 Modul</div>
+              </div>
+              <div style="flex: 1; background: var(--blue-card); border: 1.5px solid var(--navy-card); border-radius: 16px; padding: 12px;">
+                <div style="font-size: 12px; color: var(--navy-card); font-weight: 600;">Rata-Rata Quiz</div>
+                <div id="stat-avg-quiz" style="font-size: 20px; color: var(--navy-card); font-weight: 800;">0 Poin</div>
+              </div>
+            </div>
+
+            <div class="kelas-filter-row" id="profile-kelas-filters"></div>
+            <div id="profile-mapel-cards" style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="iris-canvas"></canvas>
+
+  <script>
+    // =========================================================================
+    // DATA ASET DINO & KURIKULUM SD KELAS 1 - 6
+    // =========================================================================
+    const DAFTAR_MAPEL = ["Matematika", "Bahasa Indonesia", "Bahasa Inggris"];
+    const DAFTAR_KELAS = [1, 2, 3, 4, 5, 6];
+
+    const MATA_LIST = [
+      { id: "mata1", label: "Mata 1", file: "mata1.png" },
+      { id: "mata2", label: "Mata 2", file: "mata2.png" },
+      { id: "mata3", label: "Mata 3", file: "mata3.png" },
+      { id: "mata4", label: "Mata 4", file: "mata4.png" },
+      { id: "mata5", label: "Mata 5", file: "mata5.png" },
+      { id: "mata6", label: "Mata 6", file: "mata6.png" },
+      { id: "mata7", label: "Mata 7", file: "mata7.png" },
+      { id: "mata8", label: "Mata 8", file: "mata8.png" }
+    ];
+
+    const MULUT_LIST = [
+      { id: "mulut1", label: "Mulut 1", file: "mulut1.png" },
+      { id: "mulut2", label: "Mulut 2", file: "mulut2.png" },
+      { id: "mulut3", label: "Mulut 3", file: "mulut3.png" },
+      { id: "mulut4", label: "Mulut 4", file: "mulut4.png" },
+      { id: "mulut6", label: "Mulut 6", file: "mulut6.png" },
+      { id: "mulut7", label: "Mulut 7", file: "mulut7.png" },
+      { id: "mulut8", label: "Mulut 8", file: "mulut8.png" },
+      { id: "mulut9", label: "Mulut 9", file: "mulut9.png" },
+      { id: "mulut10", label: "Mulut 10", file: "mulut10.png" },
+      { id: "mulut11", label: "Mulut 11", file: "mulut11.png" }
+    ];
+
+    const AKSESORI_LIST = [
+      { id: "acc_topi1", label: "Topi Biru", file: "acc_topi1.png" },
+      { id: "acc_kacamata1", label: "Monocle", file: "acc_kacamata1.png" },
+      { id: "acc_kumis1", label: "Kumis", file: "acc_kumis1.png" },
+      { id: "acc_dasi1", label: "Dasi Pita", file: "acc_dasi1.png" },
+      { id: "acc_tanda_tanya1", label: "Tanda Tanya", file: "acc_tanda_tanya1.png" },
+      { id: "acc_bintang1", label: "Kilau", file: "acc_bintang1.png" }
+    ];
+
+    const TOPIK_RINGKAS = {
+      "Matematika": {
+        1: "Bilangan, Penjumlahan & Pengurangan",
+        2: "Nilai Tempat, Perkalian & Waktu",
+        3: "Operasi Campuran, Pecahan & Satuan",
+        4: "FPB, KPK, Sudut & Bangun Datar",
+        5: "Pecahan, Persen, Kecepatan & Kubus",
+        6: "Lingkaran, Tabung/Bola & Statistika"
+      },
+      "Bahasa Indonesia": {
+        1: "Huruf Vokal, Konsonan & Suku Kata",
+        2: "Jenis Kata & Tanda Baca Dasar",
+        3: "Jenis Kalimat, Sinonim & Antonim",
+        4: "Unsur Cerita, Pantun & Puisi",
+        5: "Jenis Teks, Ide Pokok & Ringkasan",
+        6: "Peribahasa, Ungkapan & Kata Baku"
+      },
+      "Bahasa Inggris": {
+        1: "Greetings, School Objects & Colors",
+        2: "Demonstratives, Animals & My House",
+        3: "Telling Time, Prepositions & Can/Can't",
+        4: "Simple Present, Continuous & Jobs",
+        5: "Comparison, Directions & Past Tense",
+        6: "Irregular Verbs, Future & Procedure"
+      }
+    };
+
+    const DATA_MATERI = {
+      "Matematika": {
+        1: {
+          judul: "Kelas 1 • Bilangan & Hitung Dasar",
+          isi: "1. Pengertian Bilangan & Nilai Tempat\nBilangan digunakan untuk menyatakan jumlah, urutan, atau nilai (contoh: 1 = satu, 5 = lima, 10 = sepuluh, 100 = seratus).\nNilai tempat dasar dimulai dari Satuan dan Puluhan.\n• Bilangan Genap (habis dibagi 2): 2, 4, 6, 8, 10, 12.\n• Bilangan Ganjil (tidak habis dibagi 2): 1, 3, 5, 7, 9, 11.\n\n2. Penjumlahan (+) & Pengurangan (−)\n• Penjumlahan adalah menggabungkan dua bilangan. Contoh: 25 + 15 = 40.\n• Pengurangan adalah mengambil sebagian jumlah atau mencari selisih. Contoh: 75 − 32 = 43.\n\n3. Pola Bilangan Sederhana\nContoh: 2, 4, 6, 8, ... (pola bertambah 2, angka berikutnya adalah 10)."
+        },
+        2: {
+          judul: "Kelas 2 • Nilai Tempat, Perkalian & Waktu",
+          isi: "1. Nilai Tempat Ratusan & Ribuan\nUrutan nilai tempat: Satuan, Puluhan, Ratusan, Ribuan.\nContoh angka 3.542 memiliki: 3.000 (ribuan) + 500 (ratusan) + 40 (puluhan) + 2 (satuan).\n\n2. Perkalian (×) & Pembagian (÷)\n• Perkalian adalah penjumlahan berulang. Contoh: 4 × 3 = 3 + 3 + 3 + 3 = 12, dan 25 × 4 = 100.\n• Pembagian adalah membagi sama banyak. Contoh: 20 ÷ 4 = 5.\n\n3. Satuan Waktu Dasar\n• 1 menit = 60 detik | 1 jam = 60 menit (2 jam = 120 menit).\n• 1 hari = 24 jam | 1 minggu = 7 hari | 1 tahun = 12 bulan."
+        },
+        3: {
+          judul: "Kelas 3 • Urutan Operasi, Pecahan & Satuan",
+          isi: "1. Urutan Operasi Hitung Campuran\n1) Kerjakan yang di dalam kurung terlebih dahulu.\n2) Perkalian dan pembagian.\n3) Penjumlahan dan pengurangan.\nContoh: 10 + 5 × 2 = 10 + 10 = 20.\n\n2. Mengenal Pecahan (a/b)\n• Pecahan senilai: 1/2 = 2/4 = 3/6.\n• Menyederhanakan pecahan: 12/18 dibagi 6 menjadi 2/3.\n\n3. Satuan Panjang, Berat & Volume\n• 2 meter = 200 cm | 3 kg = 3.000 gram | 1 liter = 1.000 ml."
+        },
+        4: {
+          judul: "Kelas 4 • FPB, KPK, Sudut & Bangun Datar",
+          isi: "1. Faktor, Kelipatan, FPB & KPK\n• FPB (Faktor Persekutuan Terbesar): FPB dari 12 dan 18 adalah 6.\n• KPK (Kelipatan Persekutuan Terkecil): KPK dari 4 dan 6 adalah 12.\n\n2. Sudut dan Garis\n• Sudut lancip (< 90°), sudut siku-siku (90°), sudut tumpul (90°–180°), sudut lurus (180°).\n\n3. Luas & Keliling Bangun Datar\n• Persegi: Luas = s × s | Keliling = 4 × s.\n• Persegi Panjang: Luas = p × l | Keliling = 2 × (p + l).\n• Segitiga: Luas = 1/2 × alas × tinggi."
+        },
+        5: {
+          judul: "Kelas 5 • Operasi Pecahan, Persen & Bangun Ruang",
+          isi: "1. Operasi Hitung Pecahan & Persen\n• Samakan penyebut saat menjumlahkan pecahan: 1/2 + 1/4 = 2/4 + 1/4 = 3/4.\n• Persen: 20% dari 200 = 20/100 × 200 = 40.\n\n2. Skala & Kecepatan\n• Skala 1 : 100.000, jarak peta 2 cm = 200.000 cm = 2 km.\n• Kecepatan = Jarak ÷ Waktu.\n\n3. Kubus & Balok\n• Kubus: Volume = s × s × s | Balok: Volume = p × l × t."
+        },
+        6: {
+          judul: "Kelas 6 • Lingkaran, Bangun Ruang Lanjut & Statistika",
+          isi: "1. Lingkaran (π = 22/7 atau 3,14)\n• Luas = π × r × r | Keliling = 2 × π × r.\n\n2. Tabung, Kerucut & Bola\n• Tabung: Volume = π × r² × t | Kerucut: Volume = 1/3 × π × r² × t.\n• Bola: Volume = 4/3 × π × r³ (tidak memiliki rusuk maupun titik sudut).\n\n3. Statistika Sederhana\n• Mean = Rata-rata | Median = Nilai tengah terurut | Modus = Nilai paling sering muncul."
+        }
+      },
+      "Bahasa Indonesia": {
+        1: {
+          judul: "Kelas 1 • Huruf Vokal, Konsonan & Suku Kata",
+          isi: "1. Mengenal Huruf Vokal dan Konsonan\n• Huruf vokal: A, I, U, E, dan O.\n• Huruf konsonan: huruf mati selain vokal (B, C, D, F, G, H, ...).\n\n2. Memenggal Suku Kata\n• Buku = bu-ku (2 suku kata)\n• Sepatu = se-pa-tu (3 suku kata)\n• Sekolah = se-ko-lah (3 suku kata)"
+        },
+        2: {
+          judul: "Kelas 2 • Jenis Kata & Tanda Baca Dasar",
+          isi: "1. Jenis-Jenis Kata\n• Kata benda: meja, sekolah, kucing, buku.\n• Kata kerja: membaca, menulis, berlari.\n• Kata sifat: cantik, besar, rajin, pintar.\n\n2. Tanda Baca\n• Titik (.) mengakhiri kalimat berita.\n• Tanda tanya (?) mengakhiri kalimat tanya.\n• Tanda seru (!) menunjukkan perintah atau seruan."
+        },
+        3: {
+          judul: "Kelas 3 • Jenis Kalimat, Sinonim & Antonim",
+          isi: "1. Jenis-Jenis Kalimat\n• Kalimat berita (.), kalimat tanya (?), kalimat perintah (!), dan kalimat seru (!).\n\n2. Sinonim dan Antonim\n• Sinonim (persamaan kata): senang = gembira, pintar = pandai, indah = cantik.\n• Antonim (lawan kata): besar × kecil, rajin × malas, panas × dingin."
+        },
+        4: {
+          judul: "Kelas 4 • Unsur Cerita, Pantun & Puisi",
+          isi: "1. Unsur-Unsur Intrinsik Cerita\n• Tema: ide pokok cerita | Tokoh: pelaku cerita | Latar: tempat, waktu, suasana | Alur: urutan peristiwa | Amanat: pesan moral cerita.\n\n2. Pantun\n• Terdiri atas 4 baris bersajak a-b-a-b. Baris 1–2 sampiran, baris 3–4 isi."
+        },
+        5: {
+          judul: "Kelas 5 • Jenis Teks, Ide Pokok & Ringkasan",
+          isi: "1. Jenis-Jenis Teks\n• Narasi (cerita berurutan), Deskripsi (penggambaran rinci), Prosedur (langkah-langkah), Eksplanasi (proses fenomena alam), Persuasi (ajakan).\n\n2. Ide Pokok & Ringkasan\n• Ide pokok adalah gagasan utama dalam kalimat utama paragraf."
+        },
+        6: {
+          judul: "Kelas 6 • Peribahasa, Ungkapan & Kata Baku",
+          isi: "1. Peribahasa & Ungkapan\n• Rajin pangkal pandai: rajin belajar membuat pintar.\n• Buah tangan = oleh-oleh | Kutu buku = gemar membaca | Rendah hati = tidak sombong.\n\n2. Kata Baku\n• Apotek, Aktivitas, Nasihat, Izin, Risiko, Praktik."
+        }
+      },
+      "Bahasa Inggris": {
+        1: {
+          judul: "Grade 1 • Greetings, School Objects & Colors",
+          isi: "1. Greetings & Introduction\n• Good Morning = Selamat Pagi | Good Afternoon = Selamat Siang/Sore | Good Night = Selamat Malam.\n• What is your name? → My name is Ani.\n\n2. Classroom Objects & Colors\n• Book, Pencil, Bag, Eraser, Ruler.\n• Artikel 'a' untuk bunyi konsonan (a book), 'an' untuk bunyi vokal (an eraser)."
+        },
+        2: {
+          judul: "Grade 2 • Demonstratives, Animals & My House",
+          isi: "1. Demonstrative Pronouns\n• This (ini, 1), That (itu, 1), These (ini, jamak), Those (itu, jamak).\n\n2. Rooms & Feelings\n• Kitchen (dapur), Bedroom (kamar tidur), Living room (ruang tamu).\n• Happy (senang), Hungry (lapar), Thirsty (haus), Sleepy (mengantuk)."
+        },
+        3: {
+          judul: "Grade 3 • Telling Time, Prepositions & Can/Can't",
+          isi: "1. Telling Time & Days\n• 08.00 = It is eight o'clock | 07.10 = ten past seven | 06.50 = ten to seven.\n\n2. Prepositions & Abilities\n• In (di dalam), On (di atas menempel), Under (di bawah).\n• A fish can swim, but it cannot walk."
+        },
+        4: {
+          judul: "Grade 4 • Simple Present, Present Continuous & Jobs",
+          isi: "1. Simple Present Tense\n• Subjek He/She/It memakai Verb 1 + -s/-es (Budi goes to school).\n\n2. Present Continuous & Jobs\n• Subject + am/is/are + Verb-ing (The children are playing).\n• Doctor works in a hospital, Teacher works in a school."
+        },
+        5: {
+          judul: "Grade 5 • Comparison, Directions & Past Tense",
+          isi: "1. Degrees of Comparison\n• Comparative: bigger than, more expensive than.\n• Superlative: the biggest, the highest, the most expensive.\n\n2. Directions & Simple Past\n• Turn left (belok kiri), Turn right (belok kanan).\n• Regular Past: play → played, visit → visited."
+        },
+        6: {
+          judul: "Grade 6 • Irregular Verbs, Future & Procedure Text",
+          isi: "1. Irregular Verbs & Future Tense\n• Go → Went, Eat → Ate, Buy → Bought, See → Saw.\n• Future: Subject + will + Verb 1 (Next week, we will go to Yogyakarta).\n\n2. Procedure Text\n• First, Second, Next, Finally."
+        }
+      }
+    };
+
+    const DATA_QUIZ = {
+      "Matematika": {
+        1: [
+          { q: "Manakah kelompok yang semuanya merupakan bilangan genap?", opts: ["1, 3, 5, 7", "2, 4, 6, 8", "2, 5, 8, 11", "3, 6, 9, 12"], ans: 1 },
+          { q: "Hasil dari 25 + 15 adalah...", opts: ["30", "35", "40", "45"], ans: 2 },
+          { q: "Budi memiliki 75 kelereng lalu diberikan 32 kelereng kepada adiknya. Sisa kelereng Budi adalah...", opts: ["43 kelereng", "47 kelereng", "33 kelereng", "53 kelereng"], ans: 0 },
+          { q: "Lanjutkan pola bilangan berikut: 2, 4, 6, 8, ...", opts: ["9", "10", "11", "12"], ans: 1 },
+          { q: "Angka 7 pada bilangan 47 menempati nilai tempat...", opts: ["Puluhan", "Ratusan", "Satuan", "Ribuan"], ans: 2 }
+        ],
+        2: [
+          { q: "Pada bilangan 3.542, angka 5 menempati nilai tempat...", opts: ["Satuan", "Puluhan", "Ratusan", "Ribuan"], ans: 2 },
+          { q: "Bentuk perkalian dari penjumlahan berulang 3 + 3 + 3 + 3 adalah...", opts: ["3 × 3", "4 × 3", "4 × 4", "3 × 5"], ans: 1 },
+          { q: "Ibu memiliki 20 permen yang dibagikan sama rata kepada 4 anak. Setiap anak mendapat...", opts: ["4 permen", "5 permen", "6 permen", "8 permen"], ans: 1 },
+          { q: "Lama waktu 2 jam sama dengan berapa menit?", opts: ["60 menit", "100 menit", "120 menit", "180 menit"], ans: 2 },
+          { q: "Hasil dari 25 × 4 adalah...", opts: ["80", "90", "100", "125"], ans: 2 }
+        ],
+        3: [
+          { q: "Hasil dari operasi hitung 10 + 5 × 2 adalah...", opts: ["30", "20", "25", "17"], ans: 1 },
+          { q: "Pecahan yang senilai dengan 1/2 adalah...", opts: ["2/3", "3/6", "1/4", "3/5"], ans: 1 },
+          { q: "Bentuk paling sederhana dari pecahan 12/18 adalah...", opts: ["6/9", "3/4", "2/3", "4/6"], ans: 2 },
+          { q: "Panjang pita Rina adalah 2 meter. Jika diubah ke sentimeter menjadi...", opts: ["20 cm", "200 cm", "2.000 cm", "2 cm"], ans: 1 },
+          { q: "Ibu membeli 3 kg gula pasir. Berat gula pasir tersebut dalam gram adalah...", opts: ["30 gram", "300 gram", "3.000 gram", "30.000 gram"], ans: 2 }
+        ],
+        4: [
+          { q: "Faktor Persekutuan Terbesar (FPB) dari 12 dan 18 adalah...", opts: ["3", "6", "12", "36"], ans: 1 },
+          { q: "Kelipatan Persekutuan Terkecil (KPK) dari 4 dan 6 adalah...", opts: ["8", "12", "18", "24"], ans: 1 },
+          { q: "Sudut yang besarnya kurang dari 90° disebut sudut...", opts: ["Siku-siku", "Tumpul", "Lancip", "Lurus"], ans: 2 },
+          { q: "Sebuah persegi memiliki panjang sisi 5 cm. Luas persegi tersebut adalah...", opts: ["20 cm²", "25 cm²", "10 cm²", "15 cm²"], ans: 1 },
+          { q: "Sebuah persegi panjang berukuran panjang 8 cm dan lebar 4 cm. Kelilingnya adalah...", opts: ["12 cm", "24 cm", "32 cm", "16 cm"], ans: 1 }
+        ],
+        5: [
+          { q: "Hasil dari penjumlahan pecahan 1/2 + 1/4 adalah...", opts: ["2/6", "3/4", "2/4", "1/6"], ans: 1 },
+          { q: "Berapakah 20% dari 200?", opts: ["20", "40", "50", "80"], ans: 1 },
+          { q: "Sebuah peta berskala 1 : 100.000. Jika jarak dua kota pada peta 2 cm, jarak sebenarnya adalah...", opts: ["200 meter", "2 km", "20 km", "200 km"], ans: 1 },
+          { q: "Sebuah mobil menempuh jarak 120 km dalam waktu 2 jam. Kecepatan mobil tersebut adalah...", opts: ["40 km/jam", "50 km/jam", "60 km/jam", "240 km/jam"], ans: 2 },
+          { q: "Sebuah kubus memiliki panjang rusuk 4 cm. Volume kubus tersebut adalah...", opts: ["16 cm³", "48 cm³", "64 cm³", "96 cm³"], ans: 2 }
+        ],
+        6: [
+          { q: "Sebuah lingkaran memiliki jari-jari 7 cm (π = 22/7). Luas lingkaran tersebut adalah...", opts: ["44 cm²", "88 cm²", "154 cm²", "308 cm²"], ans: 2 },
+          { q: "Bangun ruang yang memiliki 1 sisi lengkung, tidak memiliki rusuk, dan tidak memiliki titik sudut adalah...", opts: ["Tabung", "Kerucut", "Bola", "Kubus"], ans: 2 },
+          { q: "Nilai rata-rata (mean) dari data 4, 6, 8, 10 adalah...", opts: ["6", "7", "8", "28"], ans: 1 },
+          { q: "Median (nilai tengah) dari data terurut 2, 4, 6, 8, 10 adalah...", opts: ["4", "5", "6", "8"], ans: 2 },
+          { q: "Modus dari data 2, 3, 3, 4, 5 adalah...", opts: ["2", "3", "4", "5"], ans: 1 }
+        ]
+      },
+      "Bahasa Indonesia": {
+        1: [
+          { q: "Manakah yang termasuk kelompok huruf vokal?", opts: ["B, C, D, F, G", "A, I, U, E, O", "K, L, M, N, P", "A, B, C, D, E"], ans: 1 },
+          { q: "Huruf pertama pada kata 'Sekolah' termasuk huruf...", opts: ["Vokal", "Konsonan", "Kapital saja", "Angka"], ans: 1 },
+          { q: "Pemenggalan suku kata yang tepat untuk kata 'Sepatu' adalah...", opts: ["sep-a-tu", "se-pa-tu", "se-pat-u", "s-e-p-a-t-u"], ans: 1 },
+          { q: "Kata 'Sekolah' terdiri dari berapa suku kata?", opts: ["2 suku kata", "3 suku kata", "4 suku kata", "5 suku kata"], ans: 1 },
+          { q: "Di bawah ini yang merupakan huruf konsonan adalah...", opts: ["A", "E", "M", "O"], ans: 2 }
+        ],
+        2: [
+          { q: "Kata yang menunjukkan tindakan atau kegiatan disebut...", opts: ["Kata benda", "Kata kerja", "Kata sifat", "Kata keterangan"], ans: 1 },
+          { q: "Manakah yang termasuk contoh kata sifat?", opts: ["Membaca", "Kucing", "Pintar", "Kemarin"], ans: 2 },
+          { q: "Tanda baca yang digunakan untuk mengakhiri kalimat tanya adalah...", opts: ["Titik (.)", "Koma (,)", "Tanda tanya (?)", "Tanda seru (!)"], ans: 2 },
+          { q: "'Tolong tutup pintu itu!' Kalimat tersebut diakhiri tanda...", opts: ["Titik", "Tanya", "Seru", "Titik dua"], ans: 2 },
+          { q: "Kata 'Meja, sekolah, kucing, buku' termasuk jenis...", opts: ["Kata benda", "Kata kerja", "Kata sifat", "Kata keterangan"], ans: 0 }
+        ],
+        3: [
+          { q: "Persamaan kata (sinonim) dari 'indah' adalah...", opts: ["Buruk", "Cantik", "Jelek", "Kotor"], ans: 1 },
+          { q: "Lawan kata (antonim) dari 'rajin' adalah...", opts: ["Pandai", "Malas", "Tekun", "Cepat"], ans: 1 },
+          { q: "'Siapa nama gurumu?' Kalimat di samping termasuk jenis kalimat...", opts: ["Berita", "Perintah", "Tanya", "Seru"], ans: 2 },
+          { q: "'Wah, indah sekali pemandangannya!' merupakan contoh kalimat...", opts: ["Berita", "Tanya", "Perintah", "Seru"], ans: 3 },
+          { q: "Sinonim dari kata 'pintar' adalah...", opts: ["Bodoh", "Pandai", "Malas", "Lambat"], ans: 1 }
+        ],
+        4: [
+          { q: "Orang yang menjadi pelaku di dalam sebuah cerita disebut...", opts: ["Tokoh", "Tema", "Latar", "Alur"], ans: 0 },
+          { q: "Keterangan tempat, waktu, dan suasana dalam cerita disebut...", opts: ["Amanat", "Penokohan", "Latar", "Tema"], ans: 2 },
+          { q: "Pesan atau pelajaran yang ingin disampaikan penulis melalui cerita adalah...", opts: ["Alur", "Amanat", "Latar", "Tokoh"], ans: 1 },
+          { q: "Bagian pantun pada baris ketiga dan keempat yang berisi pesan disebut...", opts: ["Sampiran", "Isi", "Judul", "Rima"], ans: 1 },
+          { q: "Sajak atau rima yang digunakan pada pantun umumnya adalah...", opts: ["a-a-a-a", "a-b-a-b", "a-a-b-b", "a-b-b-a"], ans: 1 }
+        ],
+        5: [
+          { q: "Teks yang berisi langkah-langkah membuat atau melakukan sesuatu disebut...", opts: ["Narasi", "Prosedur", "Deskripsi", "Persuasi"], ans: 1 },
+          { q: "Teks yang menjelaskan proses terjadinya suatu peristiwa alam seperti hujan disebut teks...", opts: ["Eksplanasi", "Narasi", "Prosedur", "Deskripsi"], ans: 0 },
+          { q: "'Marilah kita menjaga kebersihan lingkungan!' merupakan contoh kalimat dalam teks...", opts: ["Prosedur", "Persuasi", "Narasi", "Eksplanasi"], ans: 1 },
+          { q: "Gagasan utama yang menjadi dasar pembahasan dalam sebuah paragraf disebut...", opts: ["Ide pokok", "Latar", "Amanat", "Sampiran"], ans: 0 },
+          { q: "Langkah pertama dalam membuat ringkasan bacaan adalah...", opts: ["Menghapus semua kalimat", "Membaca teks dengan saksama", "Mengubah judul cerita", "Menulis kesimpulan dulu"], ans: 1 }
+        ],
+        6: [
+          { q: "Ungkapan 'buah tangan' memiliki arti...", opts: ["Buah yang dibawa", "Oleh-oleh", "Suka mencuri", "Gemar membaca"], ans: 1 },
+          { q: "Orang yang tidak sombong disebut dengan ungkapan...", opts: ["Panjang tangan", "Kutu buku", "Rendah hati", "Buah tangan"], ans: 2 },
+          { q: "Makna peribahasa 'Rajin pangkal pandai' adalah...", opts: ["Hidup hemat membuat kaya", "Rajin belajar membuat pintar", "Persatuan membuat kuat", "Suka membaca buku"], ans: 1 },
+          { q: "Manakah penulisan kata baku yang benar sesuai KBBI?", opts: ["Apotik", "Aktifitas", "Nasihat", "Ijin"], ans: 2 },
+          { q: "Bentuk kata baku dari 'resiko' dan 'praktek' adalah...", opts: ["Risiko dan praktik", "Resiko dan praktik", "Risiko dan praktek", "Reseko dan praktek"], ans: 0 }
+        ]
+      },
+      "Bahasa Inggris": {
+        1: [
+          { q: "Kamu menyapa guru pada pukul 08.00 pagi dengan mengucapkan...", opts: ["Good night", "Good morning", "Goodbye", "Good evening"], ans: 1 },
+          { q: "'My name ___ Budi.' Kata yang tepat untuk melengkapi kalimat tersebut adalah...", opts: ["am", "is", "are", "do"], ans: 1 },
+          { q: "Bahasa Inggris dari kata 'Buku' adalah...", opts: ["Pencil", "Bag", "Book", "Ruler"], ans: 2 },
+          { q: "What color is a banana when it is ripe?", opts: ["Red", "Blue", "Yellow", "Black"], ans: 2 },
+          { q: "'This is ___ eraser.' Artikel yang tepat adalah...", opts: ["a", "an", "are", "two"], ans: 1 }
+        ],
+        2: [
+          { q: "'___ is a big elephant.' (Menunjuk 1 ekor gajah di jarak dekat)", opts: ["This", "These", "Those", "They"], ans: 0 },
+          { q: "Look at ___ birds over there in the sky! (Jauh dan jamak)", opts: ["this", "that", "these", "those"], ans: 3 },
+          { q: "Mother is cooking soup in the...", opts: ["Bedroom", "Bathroom", "Kitchen", "Living room"], ans: 2 },
+          { q: "Siti wants to drink a glass of water because she is...", opts: ["Hungry", "Thirsty", "Sleepy", "Angry"], ans: 1 },
+          { q: "Terjemahan dari 'Saya merasa bahagia' ke Bahasa Inggris adalah...", opts: ["I is happy", "I am happy", "I are happy", "She am happy"], ans: 1 }
+        ],
+        3: [
+          { q: "It is 09.00. In English we say: 'It is nine ___'", opts: ["past", "to", "o'clock", "half"], ans: 2 },
+          { q: "Today is Monday. Tomorrow is...", opts: ["Sunday", "Tuesday", "Wednesday", "Friday"], ans: 1 },
+          { q: "What day comes before Sunday?", opts: ["Monday", "Friday", "Saturday", "Thursday"], ans: 2 },
+          { q: "The book is ___ the table. (Di atas permukaan meja)", opts: ["in", "on", "under", "between"], ans: 1 },
+          { q: "A fish ___ swim, but it cannot walk.", opts: ["can", "cannot", "is", "does"], ans: 0 }
+        ],
+        4: [
+          { q: "Every morning, Budi ___ to school at 06.30.", opts: ["go", "goes", "went", "going"], ans: 1 },
+          { q: "'___ they like ice cream?' Kata tanya yang tepat adalah...", opts: ["Does", "Do", "Is", "Are"], ans: 1 },
+          { q: "Look! The children ___ playing football in the field right now.", opts: ["is", "am", "are", "was"], ans: 2 },
+          { q: "A person who treats sick people in a hospital is a...", opts: ["Teacher", "Farmer", "Doctor", "Chef"], ans: 2 },
+          { q: "Where does a teacher work?", opts: ["Hospital", "School", "Farm", "Restaurant"], ans: 1 }
+        ],
+        5: [
+          { q: "An elephant is ___ than a goat.", opts: ["big", "bigger", "biggest", "more big"], ans: 1 },
+          { q: "A plane is ___ than a motorcycle.", opts: ["expensiver", "more expensive", "most expensive", "expensive"], ans: 1 },
+          { q: "Mount Everest is the ___ mountain in the world.", opts: ["high", "higher", "highest", "most high"], ans: 2 },
+          { q: "To go to the library, ___ left at the crossroad. (Belok kiri)", opts: ["turn", "go", "walk", "stop"], ans: 0 },
+          { q: "Yesterday, I ___ football with my friends.", opts: ["play", "plays", "played", "playing"], ans: 2 }
+        ],
+        6: [
+          { q: "Last Sunday, my family ___ to the beach.", opts: ["go", "goes", "went", "going"], ans: 2 },
+          { q: "Rani ___ fried rice for breakfast this morning. (Makan - bentuk lampau)", opts: ["eat", "eats", "ate", "eaten"], ans: 2 },
+          { q: "Next week, my family ___ go to Yogyakarta.", opts: ["will", "did", "was", "went"], ans: 0 },
+          { q: "In 'How to Make a Cup of Hot Tea', what do we use to stir the tea?", opts: ["A fork", "A spoon", "A knife", "A plate"], ans: 1 },
+          { q: "'First, pour water. Next, add sugar.' The word 'Next' means...", opts: ["Pertama", "Selanjutnya", "Terakhir", "Sebelumnya"], ans: 1 }
+        ]
+      }
+    };
+
+    const DATA_FLASHCARD = {
+      "Matematika": {
+        1: [
+          { topik: "Bilangan Ganjil & Genap", q: "Apa perbedaan bilangan genap dan ganjil?", a: "Bilangan genap habis dibagi 2 (2, 4, 6, 8...), sedangkan bilangan ganjil tidak habis dibagi 2 (1, 3, 5, 7...)." },
+          { topik: "Penjumlahan & Pengurangan", q: "Berapa hasil dari 25 + 15 dan 75 − 32?", a: "25 + 15 = 40, sedangkan 75 − 32 = 43." }
+        ],
+        2: [
+          { topik: "Nilai Tempat", q: "Uraikan nilai tempat bilangan 3.542!", a: "3.000 (ribuan) + 500 (ratusan) + 40 (puluhan) + 2 (satuan)." },
+          { topik: "Perkalian & Waktu", q: "Berapa 25 × 4 dan 2 jam dalam menit?", a: "25 × 4 = 100, dan 2 jam = 2 × 60 = 120 menit." }
+        ],
+        3: [
+          { topik: "Urutan Operasi Hitung", q: "Apa urutan pengerjaan operasi hitung campuran?", a: "1) Dalam kurung, 2) Perkalian & pembagian, 3) Penjumlahan & pengurangan. Contoh: 10 + 5 × 2 = 20." },
+          { topik: "Pecahan & Satuan", q: "Berapa bentuk sederhana 12/18 dan 2 meter dalam cm?", a: "12/18 = 2/3 (dibagi 6), dan 2 meter = 200 cm." }
+        ],
+        4: [
+          { topik: "FPB & KPK", q: "Berapa FPB dari 12 & 18, serta KPK dari 4 & 6?", a: "FPB(12, 18) = 6, dan KPK(4, 6) = 12." },
+          { topik: "Bangun Datar", q: "Apa rumus Luas Persegi dan Segitiga?", a: "Luas Persegi = s × s. Luas Segitiga = 1/2 × alas × tinggi." }
+        ],
+        5: [
+          { topik: "Persen & Kecepatan", q: "Bagaimana rumus menghitung Persen dan Kecepatan?", a: "Persen = Persen × jumlah keseluruhan (20% × 200 = 40). Kecepatan = Jarak ÷ Waktu." },
+          { topik: "Volume Kubus & Balok", q: "Apa rumus Volume Kubus dan Volume Balok?", a: "Volume Kubus = s × s × s. Volume Balok = p × l × t." }
+        ],
+        6: [
+          { topik: "Luas & Keliling Lingkaran", q: "Sebutkan rumus Luas dan Keliling Lingkaran!", a: "Luas = π × r × r, Keliling = 2 × π × r (dengan π = 22/7 atau 3,14)." },
+          { topik: "Mean, Median, Modus", q: "Apa perbedaan Mean, Median, dan Modus?", a: "Mean = rata-rata, Median = nilai tengah setelah diurutkan, Modus = nilai yang paling sering muncul." }
+        ]
+      },
+      "Bahasa Indonesia": {
+        1: [
+          { topik: "Huruf Vokal & Konsonan", q: "Sebutkan 5 huruf vokal dalam abjad!", a: "A, I, U, E, dan O. Huruf selain itu disebut huruf konsonan." },
+          { topik: "Suku Kata", q: "Bagaimana pemenggalan suku kata dari 'Sepatu' dan 'Sekolah'?", a: "Sepatu = se-pa-tu (3 suku kata). Sekolah = se-ko-lah (3 suku kata)." }
+        ],
+        2: [
+          { topik: "Jenis-Jenis Kata", q: "Apa bedanya kata benda, kata kerja, dan kata sifat?", a: "Kata benda: nama objek (buku). Kata kerja: tindakan (membaca). Kata sifat: keadaan (rajin)." },
+          { topik: "Tanda Baca", q: "Kapan tanda tanya (?) dan tanda seru (!) digunakan?", a: "Tanda tanya (?) mengakhiri kalimat tanya, sedangkan tanda seru (!) mengakhiri kalimat perintah atau seruan." }
+        ],
+        3: [
+          { topik: "Sinonim & Antonim", q: "Apa arti Sinonim dan Antonim beserta contohnya?", a: "Sinonim = persamaan kata (senang = gembira). Antonim = lawan kata (rajin × malas)." },
+          { topik: "Jenis Kalimat", q: "Sebutkan 4 jenis kalimat berdasarkan fungsinya!", a: "Kalimat berita (.), kalimat tanya (?), kalimat perintah (!), dan kalimat seru (!)." }
+        ],
+        4: [
+          { topik: "Unsur-Unsur Cerita", q: "Apa perbedaan Tokoh, Latar, dan Amanat dalam cerita?", a: "Tokoh = pelaku cerita, Latar = tempat/waktu/suasana, Amanat = pesan moral cerita." },
+          { topik: "Ciri-Ciri Pantun", q: "Bagaimana struktur baris dan rima pada pantun?", a: "Terdiri dari 4 baris bersajak a-b-a-b. Baris 1–2 adalah sampiran, baris 3–4 adalah isi." }
+        ],
+        5: [
+          { topik: "Jenis-Jenis Teks", q: "Apa perbedaan Teks Prosedur dan Teks Eksplanasi?", a: "Teks prosedur berisi langkah melakukan sesuatu, sedangkan teks eksplanasi menjelaskan proses terjadinya fenomena." },
+          { topik: "Ide Pokok", q: "Apa yang dimaksud dengan Ide Pokok paragraf?", a: "Gagasan utama yang menjadi dasar pembahasan dalam suatu paragraf dan termuat di kalimat utama." }
+        ],
+        6: [
+          { topik: "Ungkapan (Idiom)", q: "Apa arti ungkapan 'buah tangan', 'kutu buku', dan 'rendah hati'?", a: "Buah tangan = oleh-oleh, Kutu buku = gemar membaca, Rendah hati = tidak sombong." },
+          { topik: "Kata Baku", q: "Manakah yang baku: Apotik/Apotek, Nasehat/Nasihat, Ijin/Izin?", a: "Bentuk bakunya adalah Apotek, Nasihat, dan Izin." }
+        ]
+      },
+      "Bahasa Inggris": {
+        1: [
+          { topik: "Greetings", q: "Kapan menggunakan 'Good Morning' dan 'Good Night'?", a: "Good Morning (00.00–12.00 pagi), Good Night diucapkan saat berpisah malam hari atau hendak tidur." },
+          { topik: "Artikel a / an", q: "Kapan memakai 'a' dan kapan memakai 'an'?", a: "'a' untuk kata berawalan bunyi konsonan (a book), 'an' untuk kata berawalan bunyi vokal (an eraser)." }
+        ],
+        2: [
+          { topik: "Demonstrative Pronouns", q: "Apa bedanya This, That, These, dan Those?", a: "This (ini, 1), That (itu, 1), These (ini, jamak), Those (itu, jamak)." },
+          { topik: "Rooms & Feelings", q: "Apa bahasa Inggris dari Dapur, Mengantuk, dan Haus?", a: "Dapur = Kitchen, Mengantuk = Sleepy, Haus = Thirsty." }
+        ],
+        3: [
+          { topik: "Telling Time", q: "Bagaimana cara membaca jam 08.00, 07.10, dan 06.50?", a: "08.00 = eight o'clock, 07.10 = ten past seven, 06.50 = ten to seven." },
+          { topik: "Prepositions", q: "Apa arti kata depan 'in', 'on', dan 'under'?", a: "in = di dalam, on = di atas (menempel), under = di bawah." }
+        ],
+        4: [
+          { topik: "Simple Present Tense", q: "Kapan kata kerja (Verb 1) ditambah akhiran -s/-es?", a: "Saat subjeknya orang ketiga tunggal: He, She, It (contoh: Budi goes to school)." },
+          { topik: "Present Continuous", q: "Apa rumus kalimat untuk kegiatan yang sedang berlangsung?", a: "Subject + am/is/are + Verb-ing (contoh: They are playing football)." }
+        ],
+        5: [
+          { topik: "Degrees of Comparison", q: "Apa bedanya Comparative (-er/more) dan Superlative (-est/most)?", a: "Comparative membandingkan 2 hal (bigger than), Superlative menyatakan paling/ter- (the biggest)." },
+          { topik: "Simple Past (Regular)", q: "Bagaimana bentuk Verb 2 dari play, watch, dan visit?", a: "Played, watched, dan visited (ditambah akhiran -ed)." }
+        ],
+        6: [
+          { topik: "Irregular Past Verbs", q: "Apa bentuk Verb 2 dari Go, Eat, Buy, dan See?", a: "Go → Went, Eat → Ate, Buy → Bought, See → Saw." },
+          { topik: "Simple Future Tense", q: "Bagaimana menyatakan rencana masa depan dalam Bahasa Inggris?", a: "Gunakan 'will + Verb 1' atau 'am/is/are going to + Verb 1' (contoh: We will go to Bali)." }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // STATE & STORAGE MANAGEMENT (localStorage)
+    // =========================================================================
+    const STORAGE_ACCOUNTS_KEY = "belajoo_web_accounts_v1";
+    const STORAGE_CURRENT_USER_KEY = "belajoo_web_current_user_v1";
+
+    let isRegisterMode = true;
+    let currentUser = null;
+    let activeStudyMode = "materi";
+    let selectedMapel = "Matematika";
+    let selectedKelas = null;
+
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizAnswers = {};
+
+    let flashCards = [];
+    let flashIndex = 0;
+    let flashFlipped = false;
+
+    let dressupTab = "Mata";
+    let profileKelasFilter = 1;
+
+    function loadAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccounts(all) {
+      localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(all));
+    }
+
+    function saveCurrentUser() {
+      if (!currentUser) return;
+      const all = loadAccounts();
+      all[currentUser.username] = currentUser;
+      saveAccounts(all);
+    }
+
+    function pKey(mapel, kelas) {
+      return `${mapel} - Kelas ${kelas}`;
+    }
+
+    // =========================================================================
+    // LAYERED DINO RENDERER
+    // =========================================================================
+    function renderDinoHTML(outfit, animClass = "") {
+      const o = outfit || { mata: "mata1.png", mulut: "mulut1.png", aksesori: [] };
+      const accImgs = (o.aksesori || [])
+        .map(file => `<img src="images/${file}" class="dino-layer" alt="" />`)
+        .join("");
+
+      return `
+        <div class="dino-stage ${animClass}" style="width:100%; height:100%;">
+          <img src="images/dino_tangan_belakang.png" class="dino-layer dino-back-arm" alt="" />
+          <img src="images/dino_ekor.png" class="dino-layer dino-tail" alt="" />
+          <img src="images/dino_kaki_kiri.png" class="dino-layer dino-left-leg" alt="" />
+          <img src="images/dino_badan.png" class="dino-layer" alt="" />
+          <img src="images/dino_kaki_kanan.png" class="dino-layer dino-right-leg" alt="" />
+          <img src="images/${o.mata || 'mata1.png'}" class="dino-layer" alt="" />
+          <img src="images/${o.mulut || 'mulut1.png'}" class="dino-layer" alt="" />
+          ${accImgs}
+          <img src="images/dino_tangan_depan.png" class="dino-layer dino-front-arm" alt="" />
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // AUTH LOGIC
+    // =========================================================================
+    function initAuthScreen() {
+      const all = loadAccounts();
+      const keys = Object.keys(all);
+      const savedContainer = document.getElementById("auth-saved-container");
+
+      if (keys.length === 0) {
+        setAuthMode(true);
+        savedContainer.style.overflowY = "hidden";
+        savedContainer.style.justifyContent = "center";
+        savedContainer.innerHTML = `<div class="auth-dino-hero">${renderDinoHTML(null, "anim-jumping")}</div>`;
+      } else {
+        setAuthMode(false);
+        savedContainer.style.overflowY = "auto";
+        savedContainer.style.justifyContent = "flex-start";
+        savedContainer.innerHTML = `<div style="width: 100%; color: var(--yellow-fill); font-size: 12px; font-weight: 700;">Akun Tersimpan (Tap untuk masuk):</div>` +
+          keys.map(uname => {
+            const acc = all[uname];
+            const quizCount = Object.keys(acc.quizScores || {}).length;
+            return `
+              <div class="saved-acc-card" onclick="quickLogin('${uname}')">
+                <div style="width: 44px; height: 44px; flex-shrink: 0;">${renderDinoHTML(acc.outfit)}</div>
+                <div>
+                  <div style="font-size: 14px; font-weight: 700;">${acc.displayName}</div>
+                  <div style="font-size: 11px; opacity: 0.75;">@${acc.username} • ${quizCount} Quiz</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+      }
+    }
+
+    function setAuthMode(register) {
+      isRegisterMode = register;
+      document.getElementById("tab-register").classList.toggle("active", register);
+      document.getElementById("tab-login").classList.toggle("active", !register);
+      document.getElementById("input-displayname").style.display = register ? "block" : "none";
+      document.getElementById("auth-form-title").textContent = register ? "Buat Akun Baru" : "Masuk Akun";
+      document.getElementById("auth-submit-btn").textContent = register ? "Buat Akun & Mulai Belajar" : "Masuk Sekarang";
+      document.getElementById("auth-error").textContent = "";
+    }
+
+    function quickLogin(uname) {
+      const all = loadAccounts();
+      if (all[uname]) {
+        currentUser = all[uname];
+        localStorage.setItem(STORAGE_CURRENT_USER_KEY, uname);
+        navigateTo("home");
+      }
+    }
+
+    function handleAuthSubmit() {
+      const displayName = document.getElementById("input-displayname").value.trim();
+      const username = document.getElementById("input-username").value.trim().toLowerCase();
+      const password = document.getElementById("input-password").value;
+      const errEl = document.getElementById("auth-error");
+
+      if (!username || !password) {
+        errEl.textContent = "Username dan password tidak boleh kosong!";
+        return;
+      }
+
+      const all = loadAccounts();
+      if (isRegisterMode) {
+        if (!displayName) {
+          errEl.textContent = "Isi nama panggilan kamu dulu ya!";
+          return;
+        }
+        if (all[username]) {
+          errEl.textContent = `Username '${username}' sudah dipakai, coba yang lain!`;
+          return;
+        }
+        currentUser = {
+          username,
+          displayName,
+          password,
+          outfit: { mata: "mata1.png", mulut: "mulut1.png", aksesori: [] },
+          quizScores: {},
+          completedMateri: []
+        };
+        saveCurrentUser();
+        localStorage.setItem(STORAGE_CURRENT_USER_KEY, username);
+        navigateTo("home");
+      } else {
+        const existing = all[username];
+        if (!existing) {
+          errEl.textContent = `Akun '${username}' belum terdaftar. Klik tab Daftar dulu!`;
+        } else if (existing.password !== password) {
+          errEl.textContent = "Password salah, coba cek lagi!";
+        } else {
+          currentUser = existing;
+          localStorage.setItem(STORAGE_CURRENT_USER_KEY, username);
+          navigateTo("home");
+        }
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem(STORAGE_CURRENT_USER_KEY);
+      navigateTo("auth");
+    }
+
+    // =========================================================================
+    // NAVIGATION & HOME PARKOUR DINO
+    // =========================================================================
+    let parkourInterval = null;
+
+    function navigateTo(screenName) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(`screen-${screenName}`).classList.add("active");
+
+      if (parkourInterval) {
+        clearInterval(parkourInterval);
+        parkourInterval = null;
+      }
+
+      if (screenName === "auth") {
+        initAuthScreen();
+      } else if (screenName === "home") {
+        document.getElementById("home-hello-text").textContent = `Halo, ${currentUser.displayName}!`;
+        startHomeParkourDino();
+      } else if (screenName === "dressup") {
+        renderDressupScreen();
+      } else if (screenName === "profile") {
+        renderProfileScreen();
+      }
+    }
+
+    function startHomeParkourDino() {
+      const dinoEl = document.getElementById("home-parkour-dino");
+      dinoEl.innerHTML = renderDinoHTML(currentUser.outfit, "anim-walking");
+
+      const btnTops = [-54, 32, 118];
+      let currentRow = 0;
+      let curX = 24;
+      let facingLeft = false;
+      let step = 0;
+
+      parkourInterval = setInterval(() => {
+        step++;
+        if (step % 18 === 0) {
+          const nextRows = [0, 1, 2].filter(r => r !== currentRow);
+          currentRow = nextRows[Math.floor(Math.random() * nextRows.length)];
+          const targetX = 20 + Math.random() * 220;
+          facingLeft = targetX < curX;
+          curX = targetX;
+
+          dinoEl.innerHTML = renderDinoHTML(currentUser.outfit, "anim-jumping");
+          dinoEl.style.transition = "left 0.48s ease-out, top 0.48s cubic-bezier(0.2, 1.4, 0.4, 1)";
+          dinoEl.style.left = `${curX}px`;
+          dinoEl.style.top = `${btnTops[currentRow]}px`;
+          dinoEl.style.transform = `scaleX(${facingLeft ? -1 : 1})`;
+
+          setTimeout(() => {
+            if (document.getElementById("screen-home").classList.contains("active")) {
+              dinoEl.innerHTML = renderDinoHTML(currentUser.outfit, "anim-walking");
+            }
+          }, 500);
+        } else {
+          const dir = facingLeft ? -1 : 1;
+          curX += dir * 12;
+          if (curX > 240) { curX = 240; facingLeft = true; }
+          if (curX < 20) { curX = 20; facingLeft = false; }
+          dinoEl.style.transition = "left 0.16s linear";
+          dinoEl.style.left = `${curX}px`;
+          dinoEl.style.transform = `scaleX(${facingLeft ? -1 : 1})`;
+        }
+      }, 170);
+    }
+
+    // =========================================================================
+    // STUDY WORKSPACE: JENJANG SELECTION + BOUNCY IRIS WIPE
+    // =========================================================================
+    let jenjangHopAnim = null;
+    let isJumpingToJenjang = false;
+
+    function openStudyMode(mode) {
+      activeStudyMode = mode;
+      selectedKelas = null;
+      navigateTo("study");
+      renderSidebarMapel();
+      renderStudyView();
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById("study-sidebar").classList.toggle("collapsed", !open);
+    }
+
+    function renderSidebarMapel() {
+      const listEl = document.getElementById("sidebar-mapel-list");
+      listEl.innerHTML = DAFTAR_MAPEL.map(m => `
+        <div class="mapel-item ${m === selectedMapel ? 'active' : ''}" onclick="selectMapel('${m}')">${m}</div>
+      `).join("");
+    }
+
+    function selectMapel(mapel) {
+      selectedMapel = mapel;
+      selectedKelas = null;
+      renderSidebarMapel();
+      renderStudyView();
+    }
+
+    function resetSelectedKelas() {
+      selectedKelas = null;
+      renderStudyView();
+    }
+
+    function renderStudyView() {
+      const vJenjang = document.getElementById("view-jenjang");
+      const vMateri = document.getElementById("view-materi");
+      const vQuiz = document.getElementById("view-quiz");
+      const vFlash = document.getElementById("view-flashcard");
+
+      vJenjang.style.display = "none";
+      vMateri.style.display = "none";
+      vQuiz.style.display = "none";
+      vFlash.style.display = "none";
+
+      if (jenjangHopAnim) {
+        cancelAnimationFrame(jenjangHopAnim);
+        jenjangHopAnim = null;
+      }
+
+      if (selectedKelas === null) {
+        vJenjang.style.display = "flex";
+        renderJenjangSelection();
+      } else if (activeStudyMode === "materi") {
+        vMateri.style.display = "flex";
+        renderMateriContent();
+      } else if (activeStudyMode === "quiz") {
+        vQuiz.style.display = "flex";
+        startQuizContent(false);
+      } else if (activeStudyMode === "flashcard") {
+        vFlash.style.display = "flex";
+        startFlashcardContent();
+      }
+    }
+
+    function renderJenjangSelection() {
+      isJumpingToJenjang = false;
+      const modeNames = { materi: "Materi Belajar", quiz: "Latihan Quiz", flashcard: "Kartu Flashcard" };
+      document.getElementById("jenjang-subtitle").textContent = `${modeNames[activeStudyMode]} • Mata Pelajaran ${selectedMapel}`;
+      document.getElementById("jenjang-bubble").textContent = "Mau belajar kelas berapa?";
+
+      const gridEl = document.getElementById("jenjang-grid");
+      gridEl.innerHTML = DAFTAR_KELAS.map(k => {
+        const key = pKey(selectedMapel, k);
+        let badgeText = "";
+        let isDone = false;
+
+        if (activeStudyMode === "materi") {
+          isDone = (currentUser.completedMateri || []).includes(key);
+          badgeText = isDone ? "✓ Selesai" : "Baca Materi";
+        } else if (activeStudyMode === "quiz") {
+          const skor = (currentUser.quizScores || {})[key];
+          if (skor !== undefined) {
+            badgeText = `Rekor: ${skor}`;
+            isDone = skor >= 80;
+          } else {
+            badgeText = "5 Soal";
+          }
+        } else {
+          const count = (DATA_FLASHCARD[selectedMapel]?.[k] || []).length;
+          badgeText = `${count} Kartu`;
+        }
+
+        const topik = TOPIK_RINGKAS[selectedMapel]?.[k] || "";
+        return `
+          <div id="jenjang-card-${k}" class="jenjang-card ${isDone ? 'completed' : ''}" onclick="handleSelectJenjang(${k})">
+            <div class="jenjang-card-top">
+              <span class="kelas-chip">Kelas ${k} SD</span>
+              <span class="status-chip ${isDone ? 'done' : ''}">${badgeText}</span>
+            </div>
+            <div class="jenjang-topic">${topik}</div>
+          </div>
+        `;
+      }).join("");
+
+      const dinoEl = document.getElementById("jenjang-jumping-dino");
+      dinoEl.innerHTML = renderDinoHTML(currentUser.outfit, "anim-jumping");
+
+      requestAnimationFrame(() => {
+        const containerRect = document.getElementById("view-jenjang").getBoundingClientRect();
+        const anchorRect = document.getElementById("jenjang-dino-anchor").getBoundingClientRect();
+        const startX = anchorRect.left - containerRect.left;
+        const startY = anchorRect.top - containerRect.top;
+
+        let t = 0;
+        function idleHop() {
+          if (isJumpingToJenjang || selectedKelas !== null) return;
+          t += 0.08;
+          const hopOffset = -Math.abs(Math.sin(t)) * 8;
+          dinoEl.style.left = `${startX}px`;
+          dinoEl.style.top = `${startY + hopOffset}px`;
+          dinoEl.style.transform = `scaleX(-1)`;
+          jenjangHopAnim = requestAnimationFrame(idleHop);
+        }
+        idleHop();
+      });
+    }
+
+    function handleSelectJenjang(kelas) {
+      if (isJumpingToJenjang) return;
+      isJumpingToJenjang = true;
+
+      const cardEl = document.getElementById(`jenjang-card-${kelas}`);
+      cardEl.classList.add("targeted");
+      document.getElementById("jenjang-bubble").textContent = `Meluncur ke Kelas ${kelas}!`;
+
+      const containerRect = document.getElementById("view-jenjang").getBoundingClientRect();
+      const anchorRect = document.getElementById("jenjang-dino-anchor").getBoundingClientRect();
+      const cardRect = cardEl.getBoundingClientRect();
+
+      const startX = anchorRect.left - containerRect.left;
+      const startY = anchorRect.top - containerRect.top;
+      const endX = (cardRect.left - containerRect.left) + (cardRect.width / 2) - 33;
+      const endY = (cardRect.top - containerRect.top) + (cardRect.height / 2) - 33;
+      const facingLeft = endX <= startX;
+
+      const dinoEl = document.getElementById("jenjang-jumping-dino");
+      const duration = 390;
+      const startTime = performance.now();
+
+      function animateJump(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const curX = startX + (endX - startX) * ease;
+        const curY = startY + (endY - startY) * ease - Math.sin(p * Math.PI) * 68;
+        const scale = 1 + Math.sin(p * Math.PI) * 0.22;
+        const tilt = Math.sin(p * Math.PI) * (facingLeft ? -16 : 16);
+
+        dinoEl.style.left = `${curX}px`;
+        dinoEl.style.top = `${curY}px`;
+        dinoEl.style.transform = `scaleX(${facingLeft ? -scale : scale}) scaleY(${scale}) rotate(${tilt}deg)`;
+
+        if (p < 1) {
+          requestAnimationFrame(animateJump);
+        } else {
+          const focalX = cardRect.left + cardRect.width / 2;
+          const focalY = cardRect.top + cardRect.height / 2;
+          triggerIrisWipe(focalX, focalY, () => {
+            selectedKelas = kelas;
+            renderStudyView();
+          });
+        }
+      }
+      requestAnimationFrame(animateJump);
+    }
+
+    // =========================================================================
+    // BOUNCY IRIS WIPE TRANSITION
+    // =========================================================================
+    function triggerIrisWipe(focalX, focalY, onMidpoint) {
+      const canvas = document.getElementById("iris-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = "block";
+
+      const maxR = Math.hypot(
+        Math.max(focalX, canvas.width - focalX),
+        Math.max(focalY, canvas.height - focalY)
+      ) * 1.08;
+
+      const closeDuration = 360;
+      const closeStart = performance.now();
+
+      function drawFrame(progress) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const holeRadius = Math.max(0, maxR * (1 - progress));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, canvas.width, canvas.height);
+        ctx.arc(focalX, focalY, holeRadius, 0, Math.PI * 2, true);
+        ctx.fillStyle = "#000000";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animateClose(now) {
+        const t = Math.min((now - closeStart) / closeDuration, 1);
+        const springP = 1 - Math.exp(-6 * t) * Math.cos(9.5 * t);
+        drawFrame(Math.min(Math.max(springP, 0), 1.04));
+
+        if (t < 1) {
+          requestAnimationFrame(animateClose);
+        } else {
+          drawFrame(1);
+          onMidpoint();
+
+          setTimeout(() => {
+            const openDuration = 260;
+            const openStart = performance.now();
+            function animateOpen(nowOpen) {
+              const to = Math.min((nowOpen - openStart) / openDuration, 1);
+              const easeOut = 1 - Math.pow(1 - to, 2);
+              drawFrame(1 - easeOut);
+              if (to < 1) {
+                requestAnimationFrame(animateOpen);
+              } else {
+                canvas.style.display = "none";
+              }
+            }
+            requestAnimationFrame(animateOpen);
+          }, 45);
+        }
+      }
+      requestAnimationFrame(animateClose);
+    }
+
+    // =========================================================================
+    // MATERI VIEW LOGIC
+    // =========================================================================
+    function renderMateriContent() {
+      const mData = DATA_MATERI[selectedMapel]?.[selectedKelas] || { judul: "", isi: "" };
+      document.getElementById("materi-badge-info").textContent = `${selectedMapel} • Kelas ${selectedKelas} SD`;
+      document.getElementById("materi-judul").textContent = mData.judul;
+      document.getElementById("materi-isi").textContent = mData.isi;
+      document.getElementById("materi-scroll-box").scrollTop = 0;
+
+      const key = pKey(selectedMapel, selectedKelas);
+      const isDone = (currentUser.completedMateri || []).includes(key);
+      const btn = document.getElementById("materi-done-btn");
+      btn.textContent = isDone ? `✓ Kelas ${selectedKelas} Selesai Dibaca` : "Tandai Selesai Dibaca";
+      btn.classList.toggle("done", isDone);
+
+      const patrolDino = document.getElementById("materi-patrol-dino");
+      patrolDino.innerHTML = renderDinoHTML(currentUser.outfit, "anim-walking");
+    }
+
+    function markCurrentMateriDone() {
+      const key = pKey(selectedMapel, selectedKelas);
+      if (!currentUser.completedMateri) currentUser.completedMateri = [];
+      if (!currentUser.completedMateri.includes(key)) {
+        currentUser.completedMateri.push(key);
+        saveCurrentUser();
+      }
+      renderMateriContent();
+    }
+
+    // =========================================================================
+    // QUIZ VIEW LOGIC
+    // =========================================================================
+    function startQuizContent(shuffle) {
+      const base = [...(DATA_QUIZ[selectedMapel]?.[selectedKelas] || [])];
+      quizQuestions = shuffle ? base.sort(() => Math.random() - 0.5) : base;
+      quizIndex = 0;
+      quizAnswers = {};
+
+      document.getElementById("quiz-active-area").style.display = "flex";
+      document.getElementById("quiz-result-area").style.display = "none";
+      document.getElementById("quiz-badge-info").textContent = `${selectedMapel} • Kelas ${selectedKelas} SD`;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qObj = quizQuestions[quizIndex];
+      const chosen = quizAnswers[quizIndex];
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("quiz-q-num").textContent = `${quizIndex + 1})`;
+      document.getElementById("quiz-q-text").textContent = qObj.q;
+      document.getElementById("quiz-counter").textContent = `${quizIndex + 1}/${quizQuestions.length}`;
+
+      document.getElementById("quiz-prev-btn").disabled = quizIndex === 0;
+      document.getElementById("quiz-next-btn").textContent = quizIndex === quizQuestions.length - 1 ? "Selesai" : "Berikutnya";
+
+      const gridEl = document.getElementById("quiz-options-grid");
+      gridEl.innerHTML = qObj.opts.map((opt, idx) => {
+        let cls = "quiz-option-pill";
+        if (chosen !== undefined) {
+          if (idx === qObj.ans) cls += " correct";
+          else if (idx === chosen) cls += " wrong";
+          else cls += " dimmed";
+        }
+        return `
+          <div class="${cls}" onclick="pickQuizAnswer(${idx})">
+            <div class="option-letter">${letters[idx]}</div>
+            <div style="font-size: 14.5px; font-weight: 700; color: #3E2D47;">${opt}</div>
+          </div>
+        `;
+      }).join("");
+
+      const bubbleEl = document.getElementById("quiz-dino-bubble");
+      const dinoEl = document.getElementById("quiz-helper-dino");
+      if (chosen === undefined) {
+        bubbleEl.textContent = "Hmm...";
+        bubbleEl.style.background = "var(--yellow-fill)";
+        dinoEl.innerHTML = renderDinoHTML(currentUser.outfit, "anim-thinking");
+        dinoEl.style.transform = "scaleX(-1)";
+      } else if (chosen === qObj.ans) {
+        bubbleEl.textContent = "Yeay!";
+        bubbleEl.style.background = "#B9F6CA";
+        dinoEl.innerHTML = renderDinoHTML(currentUser.outfit, "anim-cheering");
+        dinoEl.style.transform = "scaleX(-1) translateY(-10px)";
+      } else {
+        bubbleEl.textContent = "Ups!";
+        bubbleEl.style.background = "#FFCDD2";
+        dinoEl.innerHTML = renderDinoHTML(currentUser.outfit, "anim-thinking");
+        dinoEl.style.transform = "scaleX(-1) rotate(12deg)";
+      }
+    }
+
+    function pickQuizAnswer(idx) {
+      if (quizAnswers[quizIndex] !== undefined) return;
+      quizAnswers[quizIndex] = idx;
+      renderQuizQuestion();
+    }
+
+    function prevQuizQuestion() {
+      if (quizIndex > 0) {
+        quizIndex--;
+        renderQuizQuestion();
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (quizIndex < quizQuestions.length - 1) {
+        quizIndex++;
+        renderQuizQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      const correctCount = quizQuestions.reduce((acc, q, idx) => acc + (quizAnswers[idx] === q.ans ? 1 : 0), 0);
+      const score = Math.round((correctCount * 100) / quizQuestions.length);
+      const key = pKey(selectedMapel, selectedKelas);
+
+      if (!currentUser.quizScores) currentUser.quizScores = {};
+      const best = Math.max(currentUser.quizScores[key] || 0, score);
+      currentUser.quizScores[key] = best;
+      saveCurrentUser();
+
+      document.getElementById("quiz-active-area").style.display = "none";
+      const resArea = document.getElementById("quiz-result-area");
+      resArea.style.display = "flex";
+
+      const isHigh = score >= 80;
+      const resBubble = document.getElementById("quiz-result-bubble");
+      const resDino = document.getElementById("quiz-result-dino");
+
+      document.getElementById("quiz-result-title").textContent = `Quiz ${selectedMapel} (Kelas ${selectedKelas}) Selesai!`;
+      const scoreEl = document.getElementById("quiz-result-score");
+      scoreEl.textContent = `Skor Kamu: ${score}`;
+      scoreEl.style.color = isHigh ? "var(--bg-purple)" : "#C62828";
+      document.getElementById("quiz-result-detail").textContent = `Benar ${correctCount} dari ${quizQuestions.length} soal • Rekor Terbaik: ${best}`;
+
+      if (isHigh) {
+        resBubble.textContent = "Yeay! Hebat banget!";
+        resBubble.style.background = "#B9F6CA";
+        resDino.innerHTML = renderDinoHTML(currentUser.outfit, "anim-cheering");
+        resDino.style.transform = "rotate(0deg)";
+      } else {
+        resBubble.textContent = "Yah, belum mencapai 80...";
+        resBubble.style.background = "#FFCDD2";
+        resDino.innerHTML = renderDinoHTML(currentUser.outfit, "");
+        resDino.style.transform = "rotate(12deg)";
+        setTimeout(() => {
+          if (resArea.style.display === "flex") {
+            resBubble.textContent = "Yuk semangat coba lagi!";
+            resBubble.style.background = "var(--yellow-fill)";
+            resDino.innerHTML = renderDinoHTML(currentUser.outfit, "anim-cheering");
+            resDino.style.transform = "rotate(-4deg)";
+          }
+        }, 1400);
+      }
+    }
+
+    function retryQuiz(shuffle) {
+      startQuizContent(shuffle);
+    }
+
+    // =========================================================================
+    // FLASHCARD VIEW LOGIC
+    // =========================================================================
+    function startFlashcardContent() {
+      flashCards = DATA_FLASHCARD[selectedMapel]?.[selectedKelas] || [];
+      flashIndex = 0;
+      flashFlipped = false;
+      document.getElementById("flash-badge-info").textContent = `${selectedMapel} • Kelas ${selectedKelas} SD`;
+      document.getElementById("flash-helper-dino").innerHTML = renderDinoHTML(currentUser.outfit, "anim-cheering");
+      document.getElementById("flash-helper-dino").style.transform = "scaleX(-1)";
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const card = flashCards[flashIndex];
+      document.getElementById("flashcard-inner").classList.toggle("flipped", flashFlipped);
+      document.getElementById("flash-front-topic").textContent = `Kelas ${selectedKelas} • ${card.topik}`;
+      document.getElementById("flash-front-text").textContent = card.q;
+      document.getElementById("flash-back-topic").textContent = `Jawaban • ${card.topik}`;
+      document.getElementById("flash-back-text").textContent = card.a;
+
+      document.getElementById("flash-counter").textContent = `${flashIndex + 1}/${flashCards.length}`;
+      document.getElementById("flash-prev-btn").disabled = flashIndex === 0;
+      document.getElementById("flash-next-btn").disabled = flashIndex === flashCards.length - 1;
+
+      const bubble = document.getElementById("flash-dino-bubble");
+      if (flashFlipped) bubble.textContent = "Mantap!";
+      else if (flashIndex === flashCards.length - 1) bubble.textContent = "Dikit lagi!";
+      else bubble.textContent = "Semangat!";
+    }
+
+    function flipFlashcard() {
+      flashFlipped = !flashFlipped;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (flashIndex > 0) {
+        flashIndex--;
+        flashFlipped = false;
+        renderFlashcard();
+      }
+    }
+
+    function nextFlashcard() {
+      if (flashIndex < flashCards.length - 1) {
+        flashIndex++;
+        flashFlipped = false;
+        renderFlashcard();
+      }
+    }
+
+    // =========================================================================
+    // DRESS-UP ROOM LOGIC
+    // =========================================================================
+    function setDressupTab(tab) {
+      dressupTab = tab;
+      ["Mata", "Mulut", "Aksesori"].forEach(t => {
+        document.getElementById(`dtab-${t}`).classList.toggle("active", t === tab);
+      });
+      document.getElementById("dressup-hint").textContent = tab === "Aksesori"
+        ? "Bisa pilih lebih dari satu aksesori sekaligus! (Tersimpan otomatis)"
+        : `Pilih ekspresi ${tab.toLowerCase()} untuk dinomu:`;
+      renderDressupScreen();
+    }
+
+    function bounceDressupDino() {
+      const el = document.getElementById("dressup-preview-dino");
+      el.style.transition = "transform 0.14s ease-out";
+      el.style.transform = "translateY(-16px) scale(1.28)";
+      setTimeout(() => {
+        el.style.transform = "translateY(0) scale(1.22)";
+      }, 150);
+    }
+
+    function renderDressupScreen() {
+      document.getElementById("dressup-preview-dino").innerHTML = renderDinoHTML(currentUser.outfit);
+      const list = dressupTab === "Mata" ? MATA_LIST : (dressupTab === "Mulut" ? MULUT_LIST : AKSESORI_LIST);
+      const o = currentUser.outfit;
+
+      document.getElementById("dressup-grid").innerHTML = list.map(item => {
+        let equipped = false;
+        if (dressupTab === "Mata") equipped = o.mata === item.file;
+        else if (dressupTab === "Mulut") equipped = o.mulut === item.file;
+        else equipped = (o.aksesori || []).includes(item.file);
+
+        return `
+          <div class="item-tile ${equipped ? 'equipped' : ''}" onclick="toggleDinoItem('${item.file}')">
+            <div class="item-thumb"><img src="images/${item.file}" alt="${item.label}" /></div>
+            <div style="font-size: 12px; font-weight: ${equipped ? '800' : '600'}; color: var(--text-dark);">${item.label}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleDinoItem(file) {
+      const o = currentUser.outfit;
+      if (dressupTab === "Mata") o.mata = file;
+      else if (dressupTab === "Mulut") o.mulut = file;
+      else {
+        if (!o.aksesori) o.aksesori = [];
+        if (o.aksesori.includes(file)) o.aksesori = o.aksesori.filter(f => f !== file);
+        else o.aksesori.push(file);
+      }
+      saveCurrentUser();
+      renderDressupScreen();
+      bounceDressupDino();
+    }
+
+    function resetDinoOutfit() {
+      currentUser.outfit = { mata: "mata1.png", mulut: "mulut1.png", aksesori: [] };
+      saveCurrentUser();
+      renderDressupScreen();
+      bounceDressupDino();
+    }
+
+    function randomizeDinoOutfit() {
+      const rMata = MATA_LIST[Math.floor(Math.random() * MATA_LIST.length)].file;
+      const rMulut = MULUT_LIST[Math.floor(Math.random() * MULUT_LIST.length)].file;
+      const shuffledAcc = [...AKSESORI_LIST].sort(() => Math.random() - 0.5);
+      const rAcc = shuffledAcc.slice(0, 1 + Math.floor(Math.random() * 3)).map(a => a.file);
+      currentUser.outfit = { mata: rMata, mulut: rMulut, aksesori: rAcc };
+      saveCurrentUser();
+      renderDressupScreen();
+      bounceDressupDino();
+    }
+
+    // =========================================================================
+    // PROFILE & PROGRESS LOGIC
+    // =========================================================================
+    function renderProfileScreen() {
+      document.getElementById("profile-dino-preview").innerHTML = renderDinoHTML(currentUser.outfit);
+      document.getElementById("profile-display-name").textContent = currentUser.displayName;
+      document.getElementById("profile-username").textContent = `@${currentUser.username}`;
+
+      const completedCount = (currentUser.completedMateri || []).length;
+      const scores = Object.values(currentUser.quizScores || {});
+      const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+
+      document.getElementById("stat-total-materi").textContent = `${completedCount} / 18 Modul`;
+      document.getElementById("stat-avg-quiz").textContent = `${avgScore} Poin`;
+
+      document.getElementById("profile-kelas-filters").innerHTML =
+        `<span style="font-size: 13px; font-weight: 800; color: var(--text-dark);">Pilih Kelas:</span>` +
+        DAFTAR_KELAS.map(k => `
+          <button class="kelas-filter-pill ${k === profileKelasFilter ? 'active' : ''}" onclick="setProfileKelasFilter(${k})">Kelas ${k}</button>
+        `).join("");
+
+      document.getElementById("profile-mapel-cards").innerHTML = DAFTAR_MAPEL.map(m => {
+        const key = pKey(m, profileKelasFilter);
+        const isDone = (currentUser.completedMateri || []).includes(key);
+        const skor = (currentUser.quizScores || {})[key];
+        return `
+          <div style="background: #fff; border: 1px solid #E0D7E6; border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 16px; font-weight: 700; color: var(--text-dark);">${m}</div>
+              <div style="font-size: 12px; color: #6A5875;">Kelas ${profileKelasFilter} SD</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <span class="status-chip ${isDone ? 'done' : ''}" style="font-size: 11px; padding: 4px 10px; ${!isDone ? 'background:#EEEEEE; color:#757575;' : ''}">
+                ${isDone ? 'Materi Selesai' : 'Belum Dibaca'}
+              </span>
+              <span class="status-chip" style="font-size: 11px; padding: 4px 10px; ${skor === undefined ? 'background:#EEEEEE; color:#757575;' : 'background:var(--yellow-fill);'}">
+                ${skor !== undefined ? 'Skor Quiz: ' + skor : 'Belum Quiz'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setProfileKelasFilter(k) {
+      profileKelasFilter = k;
+      renderProfileScreen();
+    }
+
+    function resetUserProgress() {
+      currentUser.completedMateri = [];
+      currentUser.quizScores = {};
+      saveCurrentUser();
+      renderProfileScreen();
+    }
+
+    // =========================================================================
+    // BOOTSTRAP APP
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedUname = localStorage.getItem(STORAGE_CURRENT_USER_KEY);
+      const all = loadAccounts();
+      if (savedUname && all[savedUname]) {
+        currentUser = all[savedUname];
+        navigateTo("home");
+      } else {
+        navigateTo("auth");
+      }
+    });
+  </script>
+</body>
+</html>
