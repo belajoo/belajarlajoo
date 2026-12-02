@@ -318,7 +318,23 @@
       cursor: pointer;
       animation: floatDino 3.6s ease-in-out infinite;
     }
-   .home-greeting {
+    /* Responsif proporsi 3/4 Dino untuk Tablet / Layar Tinggi */
+    @media screen and (min-height: 550px), screen and (min-width: 900px) {
+      .home-mascot {
+        left: -8vw;
+        bottom: -16vh;
+        height: min(128vh, 84vw);
+        max-height: none;
+      }
+      .home-greeting {
+        left: 11%;
+        top: 6%;
+      }
+      .home-greeting h1 {
+        font-size: clamp(30px, 3.8vw, 38px);
+      }
+    }
+    .home-greeting {
       position: absolute;
       left: 11.5%;
       top: 12%;
@@ -1227,7 +1243,7 @@
             <div style="display: flex; gap: 12px; margin-bottom: 12px;">
               <div style="flex: 1; background: #FFF89A; border: 1.5px solid var(--yellow-border); border-radius: 16px; padding: 12px;">
                 <div style="font-size: 12px; color: var(--text-dark); font-weight: 600;">Total Modul Dibaca</div>
-                <div id="stat-total-materi" style="font-size: 20px; color: var(--text-dark); font-weight: 800;">0 / 18 Modul</div>
+                <div id="stat-total-materi" style="font-size: 20px; color: var(--text-dark); font-weight: 800;">0 / 30 Modul</div>
               </div>
               <div style="flex: 1; background: var(--blue-card); border: 1.5px solid var(--navy-card); border-radius: 16px; padding: 12px;">
                 <div style="font-size: 12px; color: var(--navy-card); font-weight: 600;">Rata-Rata Quiz</div>
@@ -1247,9 +1263,9 @@
 
   <script>
     // =========================================================================
-    // DATA ASET DINO & KURIKULUM SD KELAS 1 - 6
+    // DATA ASET DINO & KURIKULUM SD KELAS 1 - 6 (5 MAPEL LENGKAP)
     // =========================================================================
-    const DAFTAR_MAPEL = ["Matematika", "Bahasa Indonesia", "Bahasa Inggris"];
+    const DAFTAR_MAPEL = ["Matematika", "Bahasa Indonesia", "Bahasa Inggris", "IPA", "IPS"];
     const DAFTAR_KELAS = [1, 2, 3, 4, 5, 6];
 
     const MATA_LIST = [
@@ -1309,6 +1325,22 @@
         4: "Simple Present, Continuous & Jobs",
         5: "Comparison, Directions & Past Tense",
         6: "Irregular Verbs, Future & Procedure"
+      },
+      "IPA": {
+        1: "Pancaindra, Makhluk Hidup & Cuaca",
+        2: "Hewan, Tumbuhan, Wujud Benda & Energi",
+        3: "Vertebrata, Metamorfosis & Ekosistem",
+        4: "Fotosintesis, Perubahan Wujud & Gaya",
+        5: "Cahaya, Bunyi, Rantai Makanan & Siklus Air",
+        6: "Sistem Gerak, Adaptasi, Listrik & Tata Surya"
+      },
+      "IPS": {
+        1: "Identitas Diri, Keluarga & Rumah",
+        2: "Tetangga, Arah Mata Angin & Denah",
+        3: "Kenampakan Alam & Pemerintahan Lokal",
+        4: "Kerajaan Nusantara, Kearifan Lokal & Ekonomi",
+        5: "Geografi Indonesia, Fauna & Kemerdekaan",
+        6: "Globalisasi, ASEAN & Lingkungan Global"
       }
     };
 
@@ -1316,79 +1348,380 @@
       "Matematika": {
         1: {
           judul: "Kelas 1 • Bilangan & Hitung Dasar",
-          isi: "1. Pengertian Bilangan & Nilai Tempat\nBilangan digunakan untuk menyatakan jumlah, urutan, atau nilai (contoh: 1 = satu, 5 = lima, 10 = sepuluh, 100 = seratus).\nNilai tempat dasar dimulai dari Satuan dan Puluhan.\n• Bilangan Genap (habis dibagi 2): 2, 4, 6, 8, 10, 12.\n• Bilangan Ganjil (tidak habis dibagi 2): 1, 3, 5, 7, 9, 11.\n\n2. Penjumlahan (+) & Pengurangan (−)\n• Penjumlahan adalah menggabungkan dua bilangan. Contoh: 25 + 15 = 40.\n• Pengurangan adalah mengambil sebagian jumlah atau mencari selisih. Contoh: 75 − 32 = 43.\n\n3. Pola Bilangan Sederhana\nContoh: 2, 4, 6, 8, ... (pola bertambah 2, angka berikutnya adalah 10)."
+          isi: "1. Pengertian Bilangan & Nilai Tempat
+Bilangan digunakan untuk menyatakan jumlah, urutan, atau nilai (contoh: 1 = satu, 5 = lima, 10 = sepuluh, 100 = seratus).
+Nilai tempat dasar dimulai dari Satuan dan Puluhan.
+• Bilangan Genap (habis dibagi 2): 2, 4, 6, 8, 10, 12.
+• Bilangan Ganjil (tidak habis dibagi 2): 1, 3, 5, 7, 9, 11.
+
+2. Penjumlahan (+) & Pengurangan (−)
+• Penjumlahan adalah menggabungkan dua bilangan. Contoh: 25 + 15 = 40.
+• Pengurangan adalah mengambil sebagian jumlah atau mencari selisih. Contoh: 75 − 32 = 43.
+
+3. Pola Bilangan Sederhana
+Contoh: 2, 4, 6, 8, ... (pola bertambah 2, angka berikutnya adalah 10)."
         },
         2: {
           judul: "Kelas 2 • Nilai Tempat, Perkalian & Waktu",
-          isi: "1. Nilai Tempat Ratusan & Ribuan\nUrutan nilai tempat: Satuan, Puluhan, Ratusan, Ribuan.\nContoh angka 3.542 memiliki: 3.000 (ribuan) + 500 (ratusan) + 40 (puluhan) + 2 (satuan).\n\n2. Perkalian (×) & Pembagian (÷)\n• Perkalian adalah penjumlahan berulang. Contoh: 4 × 3 = 3 + 3 + 3 + 3 = 12, dan 25 × 4 = 100.\n• Pembagian adalah membagi sama banyak. Contoh: 20 ÷ 4 = 5.\n\n3. Satuan Waktu Dasar\n• 1 menit = 60 detik | 1 jam = 60 menit (2 jam = 120 menit).\n• 1 hari = 24 jam | 1 minggu = 7 hari | 1 tahun = 12 bulan."
+          isi: "1. Nilai Tempat Ratusan & Ribuan
+Urutan nilai tempat: Satuan, Puluhan, Ratusan, Ribuan.
+Contoh angka 3.542 memiliki: 3.000 (ribuan) + 500 (ratusan) + 40 (puluhan) + 2 (satuan).
+
+2. Perkalian (×) & Pembagian (÷)
+• Perkalian adalah penjumlahan berulang. Contoh: 4 × 3 = 3 + 3 + 3 + 3 = 12, dan 25 × 4 = 100.
+• Pembagian adalah membagi sama banyak. Contoh: 20 ÷ 4 = 5.
+
+3. Satuan Waktu Dasar
+• 1 menit = 60 detik | 1 jam = 60 menit (2 jam = 120 menit).
+• 1 hari = 24 jam | 1 minggu = 7 hari | 1 tahun = 12 bulan."
         },
         3: {
           judul: "Kelas 3 • Urutan Operasi, Pecahan & Satuan",
-          isi: "1. Urutan Operasi Hitung Campuran\n1) Kerjakan yang di dalam kurung terlebih dahulu.\n2) Perkalian dan pembagian.\n3) Penjumlahan dan pengurangan.\nContoh: 10 + 5 × 2 = 10 + 10 = 20.\n\n2. Mengenal Pecahan (a/b)\n• Pecahan senilai: 1/2 = 2/4 = 3/6.\n• Menyederhanakan pecahan: 12/18 dibagi 6 menjadi 2/3.\n\n3. Satuan Panjang, Berat & Volume\n• 2 meter = 200 cm | 3 kg = 3.000 gram | 1 liter = 1.000 ml."
+          isi: "1. Urutan Operasi Hitung Campuran
+1) Kerjakan yang di dalam kurung terlebih dahulu.
+2) Perkalian dan pembagian.
+3) Penjumlahan dan pengurangan.
+Contoh: 10 + 5 × 2 = 10 + 10 = 20.
+
+2. Mengenal Pecahan (a/b)
+• Pecahan senilai: 1/2 = 2/4 = 3/6.
+• Menyederhanakan pecahan: 12/18 dibagi 6 menjadi 2/3.
+
+3. Satuan Panjang, Berat & Volume
+• 2 meter = 200 cm | 3 kg = 3.000 gram | 1 liter = 1.000 ml."
         },
         4: {
           judul: "Kelas 4 • FPB, KPK, Sudut & Bangun Datar",
-          isi: "1. Faktor, Kelipatan, FPB & KPK\n• FPB (Faktor Persekutuan Terbesar): FPB dari 12 dan 18 adalah 6.\n• KPK (Kelipatan Persekutuan Terkecil): KPK dari 4 dan 6 adalah 12.\n\n2. Sudut dan Garis\n• Sudut lancip (< 90°), sudut siku-siku (90°), sudut tumpul (90°–180°), sudut lurus (180°).\n\n3. Luas & Keliling Bangun Datar\n• Persegi: Luas = s × s | Keliling = 4 × s.\n• Persegi Panjang: Luas = p × l | Keliling = 2 × (p + l).\n• Segitiga: Luas = 1/2 × alas × tinggi."
+          isi: "1. Faktor, Kelipatan, FPB & KPK
+• FPB (Faktor Persekutuan Terbesar): FPB dari 12 dan 18 adalah 6.
+• KPK (Kelipatan Persekutuan Terkecil): KPK dari 4 dan 6 adalah 12.
+
+2. Sudut dan Garis
+• Sudut lancip (< 90°), sudut siku-siku (90°), sudut tumpul (90°–180°), sudut lurus (180°).
+
+3. Luas & Keliling Bangun Datar
+• Persegi: Luas = s × s | Keliling = 4 × s.
+• Persegi Panjang: Luas = p × l | Keliling = 2 × (p + l).
+• Segitiga: Luas = 1/2 × alas × tinggi."
         },
         5: {
           judul: "Kelas 5 • Operasi Pecahan, Persen & Bangun Ruang",
-          isi: "1. Operasi Hitung Pecahan & Persen\n• Samakan penyebut saat menjumlahkan pecahan: 1/2 + 1/4 = 2/4 + 1/4 = 3/4.\n• Persen: 20% dari 200 = 20/100 × 200 = 40.\n\n2. Skala & Kecepatan\n• Skala 1 : 100.000, jarak peta 2 cm = 200.000 cm = 2 km.\n• Kecepatan = Jarak ÷ Waktu.\n\n3. Kubus & Balok\n• Kubus: Volume = s × s × s | Balok: Volume = p × l × t."
+          isi: "1. Operasi Hitung Pecahan & Persen
+• Samakan penyebut saat menjumlahkan pecahan: 1/2 + 1/4 = 2/4 + 1/4 = 3/4.
+• Persen: 20% dari 200 = 20/100 × 200 = 40.
+
+2. Skala & Kecepatan
+• Skala 1 : 100.000, jarak peta 2 cm = 200.000 cm = 2 km.
+• Kecepatan = Jarak ÷ Waktu.
+
+3. Kubus & Balok
+• Kubus: Volume = s × s × s | Balok: Volume = p × l × t."
         },
         6: {
           judul: "Kelas 6 • Lingkaran, Bangun Ruang Lanjut & Statistika",
-          isi: "1. Lingkaran (π = 22/7 atau 3,14)\n• Luas = π × r × r | Keliling = 2 × π × r.\n\n2. Tabung, Kerucut & Bola\n• Tabung: Volume = π × r² × t | Kerucut: Volume = 1/3 × π × r² × t.\n• Bola: Volume = 4/3 × π × r³ (tidak memiliki rusuk maupun titik sudut).\n\n3. Statistika Sederhana\n• Mean = Rata-rata | Median = Nilai tengah terurut | Modus = Nilai paling sering muncul."
+          isi: "1. Lingkaran (π = 22/7 atau 3,14)
+• Luas = π × r × r | Keliling = 2 × π × r.
+
+2. Tabung, Kerucut & Bola
+• Tabung: Volume = π × r² × t | Kerucut: Volume = 1/3 × π × r² × t.
+• Bola: Volume = 4/3 × π × r³ (tidak memiliki rusuk maupun titik sudut).
+
+3. Statistika Sederhana
+• Mean = Rata-rata | Median = Nilai tengah terurut | Modus = Nilai paling sering muncul."
         }
       },
       "Bahasa Indonesia": {
         1: {
           judul: "Kelas 1 • Huruf Vokal, Konsonan & Suku Kata",
-          isi: "1. Mengenal Huruf Vokal dan Konsonan\n• Huruf vokal: A, I, U, E, dan O.\n• Huruf konsonan: huruf mati selain vokal (B, C, D, F, G, H, ...).\n\n2. Memenggal Suku Kata\n• Buku = bu-ku (2 suku kata)\n• Sepatu = se-pa-tu (3 suku kata)\n• Sekolah = se-ko-lah (3 suku kata)"
+          isi: "1. Mengenal Huruf Vokal dan Konsonan
+• Huruf vokal: A, I, U, E, dan O.
+• Huruf konsonan: huruf mati selain vokal (B, C, D, F, G, H, ...).
+
+2. Memenggal Suku Kata
+• Buku = bu-ku (2 suku kata)
+• Sepatu = se-pa-tu (3 suku kata)
+• Sekolah = se-ko-lah (3 suku kata)"
         },
         2: {
           judul: "Kelas 2 • Jenis Kata & Tanda Baca Dasar",
-          isi: "1. Jenis-Jenis Kata\n• Kata benda: meja, sekolah, kucing, buku.\n• Kata kerja: membaca, menulis, berlari.\n• Kata sifat: cantik, besar, rajin, pintar.\n\n2. Tanda Baca\n• Titik (.) mengakhiri kalimat berita.\n• Tanda tanya (?) mengakhiri kalimat tanya.\n• Tanda seru (!) menunjukkan perintah atau seruan."
+          isi: "1. Jenis-Jenis Kata
+• Kata benda: meja, sekolah, kucing, buku.
+• Kata kerja: membaca, menulis, berlari.
+• Kata sifat: cantik, besar, rajin, pintar.
+
+2. Tanda Baca
+• Titik (.) mengakhiri kalimat berita.
+• Tanda tanya (?) mengakhiri kalimat tanya.
+• Tanda seru (!) menunjukkan perintah atau seruan."
         },
         3: {
           judul: "Kelas 3 • Jenis Kalimat, Sinonim & Antonim",
-          isi: "1. Jenis-Jenis Kalimat\n• Kalimat berita (.), kalimat tanya (?), kalimat perintah (!), dan kalimat seru (!).\n\n2. Sinonim dan Antonim\n• Sinonim (persamaan kata): senang = gembira, pintar = pandai, indah = cantik.\n• Antonim (lawan kata): besar × kecil, rajin × malas, panas × dingin."
+          isi: "1. Jenis-Jenis Kalimat
+• Kalimat berita (.), kalimat tanya (?), kalimat perintah (!), dan kalimat seru (!).
+
+2. Sinonim dan Antonim
+• Sinonim (persamaan kata): senang = gembira, pintar = pandai, indah = cantik.
+• Antonim (lawan kata): besar × kecil, rajin × malas, panas × dingin."
         },
         4: {
           judul: "Kelas 4 • Unsur Cerita, Pantun & Puisi",
-          isi: "1. Unsur-Unsur Intrinsik Cerita\n• Tema: ide pokok cerita | Tokoh: pelaku cerita | Latar: tempat, waktu, suasana | Alur: urutan peristiwa | Amanat: pesan moral cerita.\n\n2. Pantun\n• Terdiri atas 4 baris bersajak a-b-a-b. Baris 1–2 sampiran, baris 3–4 isi."
+          isi: "1. Unsur-Unsur Intrinsik Cerita
+• Tema: ide pokok cerita | Tokoh: pelaku cerita | Latar: tempat, waktu, suasana | Alur: urutan peristiwa | Amanat: pesan moral cerita.
+
+2. Pantun
+• Terdiri atas 4 baris bersajak a-b-a-b. Baris 1–2 sampiran, baris 3–4 isi."
         },
         5: {
           judul: "Kelas 5 • Jenis Teks, Ide Pokok & Ringkasan",
-          isi: "1. Jenis-Jenis Teks\n• Narasi (cerita berurutan), Deskripsi (penggambaran rinci), Prosedur (langkah-langkah), Eksplanasi (proses fenomena alam), Persuasi (ajakan).\n\n2. Ide Pokok & Ringkasan\n• Ide pokok adalah gagasan utama dalam kalimat utama paragraf."
+          isi: "1. Jenis-Jenis Teks
+• Narasi (cerita berurutan), Deskripsi (penggambaran rinci), Prosedur (langkah-langkah), Eksplanasi (proses fenomena alam), Persuasi (ajakan).
+
+2. Ide Pokok & Ringkasan
+• Ide pokok adalah gagasan utama dalam kalimat utama paragraf."
         },
         6: {
           judul: "Kelas 6 • Peribahasa, Ungkapan & Kata Baku",
-          isi: "1. Peribahasa & Ungkapan\n• Rajin pangkal pandai: rajin belajar membuat pintar.\n• Buah tangan = oleh-oleh | Kutu buku = gemar membaca | Rendah hati = tidak sombong.\n\n2. Kata Baku\n• Apotek, Aktivitas, Nasihat, Izin, Risiko, Praktik."
+          isi: "1. Peribahasa & Ungkapan
+• Rajin pangkal pandai: rajin belajar membuat pintar.
+• Buah tangan = oleh-oleh | Kutu buku = gemar membaca | Rendah hati = tidak sombong.
+
+2. Kata Baku
+• Apotek, Aktivitas, Nasihat, Izin, Risiko, Praktik."
         }
       },
       "Bahasa Inggris": {
         1: {
           judul: "Grade 1 • Greetings, School Objects & Colors",
-          isi: "1. Greetings & Introduction\n• Good Morning = Selamat Pagi | Good Afternoon = Selamat Siang/Sore | Good Night = Selamat Malam.\n• What is your name? → My name is Ani.\n\n2. Classroom Objects & Colors\n• Book, Pencil, Bag, Eraser, Ruler.\n• Artikel 'a' untuk bunyi konsonan (a book), 'an' untuk bunyi vokal (an eraser)."
+          isi: "1. Greetings & Introduction
+• Good Morning = Selamat Pagi | Good Afternoon = Selamat Siang/Sore | Good Night = Selamat Malam.
+• What is your name? → My name is Ani.
+
+2. Classroom Objects & Colors
+• Book, Pencil, Bag, Eraser, Ruler.
+• Artikel 'a' untuk bunyi konsonan (a book), 'an' untuk bunyi vokal (an eraser)."
         },
         2: {
           judul: "Grade 2 • Demonstratives, Animals & My House",
-          isi: "1. Demonstrative Pronouns\n• This (ini, 1), That (itu, 1), These (ini, jamak), Those (itu, jamak).\n\n2. Rooms & Feelings\n• Kitchen (dapur), Bedroom (kamar tidur), Living room (ruang tamu).\n• Happy (senang), Hungry (lapar), Thirsty (haus), Sleepy (mengantuk)."
+          isi: "1. Demonstrative Pronouns
+• This (ini, 1), That (itu, 1), These (ini, jamak), Those (itu, jamak).
+
+2. Rooms & Feelings
+• Kitchen (dapur), Bedroom (kamar tidur), Living room (ruang tamu).
+• Happy (senang), Hungry (lapar), Thirsty (haus), Sleepy (mengantuk)."
         },
         3: {
           judul: "Grade 3 • Telling Time, Prepositions & Can/Can't",
-          isi: "1. Telling Time & Days\n• 08.00 = It is eight o'clock | 07.10 = ten past seven | 06.50 = ten to seven.\n\n2. Prepositions & Abilities\n• In (di dalam), On (di atas menempel), Under (di bawah).\n• A fish can swim, but it cannot walk."
+          isi: "1. Telling Time & Days
+• 08.00 = It is eight o'clock | 07.10 = ten past seven | 06.50 = ten to seven.
+
+2. Prepositions & Abilities
+• In (di dalam), On (di atas menempel), Under (di bawah).
+• A fish can swim, but it cannot walk."
         },
         4: {
           judul: "Grade 4 • Simple Present, Present Continuous & Jobs",
-          isi: "1. Simple Present Tense\n• Subjek He/She/It memakai Verb 1 + -s/-es (Budi goes to school).\n\n2. Present Continuous & Jobs\n• Subject + am/is/are + Verb-ing (The children are playing).\n• Doctor works in a hospital, Teacher works in a school."
+          isi: "1. Simple Present Tense
+• Subjek He/She/It memakai Verb 1 + -s/-es (Budi goes to school).
+
+2. Present Continuous & Jobs
+• Subject + am/is/are + Verb-ing (The children are playing).
+• Doctor works in a hospital, Teacher works in a school."
         },
         5: {
           judul: "Grade 5 • Comparison, Directions & Past Tense",
-          isi: "1. Degrees of Comparison\n• Comparative: bigger than, more expensive than.\n• Superlative: the biggest, the highest, the most expensive.\n\n2. Directions & Simple Past\n• Turn left (belok kiri), Turn right (belok kanan).\n• Regular Past: play → played, visit → visited."
+          isi: "1. Degrees of Comparison
+• Comparative: bigger than, more expensive than.
+• Superlative: the biggest, the highest, the most expensive.
+
+2. Directions & Simple Past
+• Turn left (belok kiri), Turn right (belok kanan).
+• Regular Past: play → played, visit → visited."
         },
         6: {
           judul: "Grade 6 • Irregular Verbs, Future & Procedure Text",
-          isi: "1. Irregular Verbs & Future Tense\n• Go → Went, Eat → Ate, Buy → Bought, See → Saw.\n• Future: Subject + will + Verb 1 (Next week, we will go to Yogyakarta).\n\n2. Procedure Text\n• First, Second, Next, Finally."
+          isi: "1. Irregular Verbs & Future Tense
+• Go → Went, Eat → Ate, Buy → Bought, See → Saw.
+• Future: Subject + will + Verb 1 (Next week, we will go to Yogyakarta).
+
+2. Procedure Text
+• First, Second, Next, Finally."
+        }
+      },
+      "IPA": {
+        1: {
+          judul: "Kelas 1 • Tubuh, Makhluk Hidup, Benda & Cuaca",
+          isi: "1. Anggota Tubuh dan Pancaindra
+• Anggota tubuh utama: kepala, badan, tangan, dan kaki.
+• Lima pancaindra: mata (melihat), telinga (mendengar), hidung (membau), lidah (mengecap rasa manis, asin, asam, pahit), dan kulit (meraba tekstur serta merasakan suhu).
+
+2. Kebutuhan Tubuh & Kebersihan Diri
+• Tubuh membutuhkan makanan bergizi, air minum bersih, udara segar, olahraga teratur, dan istirahat cukup.
+• Kebersihan diri dijaga dengan mandi dua kali sehari, mencuci tangan dengan sabun sebelum makan, serta menggosok gigi setelah sarapan dan sebelum tidur.
+
+3. Ciri Makhluk Hidup, Gerak Benda & Benda Langit
+• Makhluk hidup (manusia, hewan, tumbuhan) bernapas, bergerak, tumbuh besar, makan/minum, dan berkembang biak; benda mati (batu, kursi, pensil, air) tidak.
+• Benda bulat seperti bola mudah menggelinding dan bergerak paling cepat di permukaan halus atau miring.
+• Matahari tampak siang hari sebagai sumber cahaya dan panas; Bulan serta bintang tampak malam hari. Cuaca berubah antara cerah, berawan, mendung, dan hujan."
+        },
+        2: {
+          judul: "Kelas 2 • Hewan, Tumbuhan, Wujud Benda, Energi & Bayangan",
+          isi: "1. Bagian Tubuh Hewan dan Tumbuhan
+• Burung memiliki sayap untuk terbang, sedangkan ikan memiliki sirip untuk berenang dan insang untuk bernapas di air.
+• Tumbuhan terdiri atas akar (menyerap air), batang (menopang dan menyalurkan air), daun (membuat makanan), bunga, dan buah.
+
+2. Pertumbuhan, Habitat & Wujud Benda
+• Pertumbuhan: biji tumbuh menjadi kecambah lalu pohon; anak ayam tumbuh menjadi ayam dewasa. Habitat hewan: darat (kambing), air (ikan), atau darat dan air (katak).
+• Benda padat (pensil, batu, buku) memiliki bentuk dan ukuran tetap. Benda cair (air, minyak, sirup) bentuknya berubah mengikuti wadahnya, volumenya tetap, dan mengalir ke tempat rendah.
+
+3. Sumber Energi & Kedudukan Matahari
+• Sumber energi: Matahari (panas dan cahaya), listrik (lampu dan televisi), baterai (jam dinding dan senter), serta makanan (energi tubuh).
+• Matahari terbit di timur dan terbenam di barat. Bayangan selalu berlawanan arah dengan letak Matahari (panjang saat pagi/sore, paling pendek saat tengah hari)."
+        },
+        3: {
+          judul: "Kelas 3 • Klasifikasi Hewan, Metamorfosis, Ekosistem & Alam",
+          isi: "1. Pengelompokan Hewan & Siklus Metamorfosis
+• Vertebrata (bertulang belakang): ikan, katak, kadal, burung, kucing. Invertebrata (tidak bertulang belakang): cacing, siput, ubur-ubur, serangga.
+• Metamorfosis sempurna melewati tahap pupa/kepompong (telur → larva/ulat → pupa → dewasa, contoh: kupu-kupu, nyamuk).
+• Metamorfosis tidak sempurna tanpa tahap pupa (telur → nimfa → dewasa, contoh: belalang, kecoa).
+
+2. Ekosistem & Penghematan Energi
+• Ekosistem tersusun atas komponen biotik (makhluk hidup: tumbuhan, hewan, jamur, bakteri) dan komponen abiotik (benda tak hidup: air, tanah, udara, cahaya matahari, suhu).
+• Bentuk energi: panas, cahaya, bunyi, gerak, kimia, dan listrik. Hemat energi dilakukan dengan mematikan lampu saat tidak dipakai dan memanfaatkan cahaya matahari di siang hari.
+
+3. Bentang Alam dan Cuaca
+• Bentang alam daratan (gunung, dataran tinggi >500 mdpl berudara sejuk, dataran rendah, lembah) dan perairan (sungai, danau, laut). Cuaca bersifat singkat dan cepat berubah."
+        },
+        4: {
+          judul: "Kelas 4 • Fotosintesis, Perubahan Wujud, Gaya & SDA",
+          isi: "1. Bagian Tumbuhan dan Proses Fotosintesis
+• Fotosintesis berlangsung di daun menggunakan air, karbon dioksida, cahaya matahari, dan klorofil (zat hijau daun).
+• Hasil fotosintesis adalah glukosa (karbohidrat makanan tumbuhan) dan oksigen yang dilepaskan ke udara.
+
+2. Perubahan Wujud Zat & Macam-Macam Gaya
+• Mencair (padat → cair), membeku (cair → padat), menguap (cair → gas), mengembun (gas → cair), menyublim (padat → gas, contoh: kapur barus), dan mengkristal (gas → padat).
+• Gaya adalah tarikan atau dorongan: gaya otot, gaya gesek (menghambat gerak), gaya magnet, gaya gravitasi (menarik ke pusat Bumi), dan gaya pegas.
+
+3. Perubahan Bentuk Energi & Sumber Daya Alam (SDA)
+• Perubahan energi: kipas angin (listrik → gerak), setrika (listrik → panas), panel surya (cahaya → listrik), radio baterai (kimia → listrik → bunyi).
+• SDA dapat diperbarui (hutan, air, hewan, matahari) dan tidak dapat diperbarui (minyak bumi, batu bara, logam). Pelestarian melalui reboisasi dan prinsip 3R (Reduce, Reuse, Recycle)."
+        },
+        5: {
+          judul: "Kelas 5 • Cahaya, Bunyi, Rantai Makanan, Organ & Siklus Air",
+          isi: "1. Sifat Cahaya (Mata) & Sifat Bunyi (Telinga)
+• Cahaya merambat lurus, menembus benda bening, dipantulkan, dibiaskan, dan diuraikan (pelangi). Mata: kornea → pupil (diatur iris) → lensa → retina.
+• Bunyi berasal dari benda bergetar dan merambat melalui zat padat, cair, dan gas (tidak merambat di ruang hampa). Telinga meneruskan getaran hingga koklea.
+
+2. Rantai Makanan, Magnet & Listrik
+• Rantai makanan: produsen (tumbuhan) → konsumen tingkat I (herbivora) → konsumen tingkat II (karnivora/omnivora) → dekomposer (bakteri dan jamur).
+• Kutub magnet senama tolak-menolak, berbeda jenis tarik-menarik. Pada pembangkit listrik, turbin memutar generator untuk menghasilkan listrik.
+
+3. Sistem Tubuh Manusia & Siklus Air
+• Pernapasan: hidung → faring → laring → trakea → bronkus → bronkiolus → alveolus (tempat pertukaran O₂ dan CO₂).
+• Pencernaan: mulut → kerongkongan → lambung → usus halus (penyerapan sari makanan) → usus besar (penyerapan air) → anus.
+• Siklus air: evaporasi (penguapan) → kondensasi (pembentukan awan) → presipitasi (hujan) → infiltrasi (meresap ke tanah)."
+        },
+        6: {
+          judul: "Kelas 6 • Sistem Gerak, Adaptasi, Listrik, Bumi & Tata Surya",
+          isi: "1. Sistem Gerak, Perkembangbiakan & Adaptasi
+• Rangka (alat gerak pasif), otot (alat gerak aktif), sendi engsel (siku/lutut), sendi peluru (bahu/panggul), serta sistem saraf pusat.
+• Tumbuhan: generatif (penyerbukan) dan vegetatif (alami: geragih stroberi, tunas, umbi; buatan: cangkok, setek). Hewan: ovipar (bertelur), vivipar (melahirkan), ovovivipar (ikan hiu, ular boa).
+• Adaptasi: morfologi (selaput kaki bebek, duri kaktus), fisiologi (enzim pencerna selulosa rayap), tingkah laku (autotomi cicak, mimikri bunglon).
+
+2. Rangkaian Listrik & Energi Terbarukan
+• Rangkaian seri disusun berurutan (satu padam semua ikut padam); rangkaian paralel bercabang (nyala lebih terang, satu padam lainnya tetap menyala).
+• Energi terbarukan: surya, angin (bayu), air, panas bumi (geotermal), dan biomassa.
+
+3. Rotasi/Revolusi Bumi, Gerhana & Tata Surya
+• Rotasi Bumi (24 jam): siang-malam dan perbedaan zona waktu. Revolusi Bumi (365,25 hari): pergantian musim.
+• Gerhana Matahari: Matahari – Bulan – Bumi | Gerhana Bulan: Matahari – Bumi – Bulan.
+• Urutan planet: Merkurius, Venus, Bumi, Mars, Jupiter (terbesar), Saturnus (bercincin), Uranus, Neptunus. Penumpukan gas rumah kaca (CO₂) memicu pemanasan global."
+        }
+      },
+      "IPS": {
+        1: {
+          judul: "Kelas 1 • Identitas Diri, Keluarga & Lingkungan Rumah",
+          isi: "1. Mengenal Identitas Diri dan Keluarga Inti
+• Identitas diri membedakan seseorang dengan orang lain, meliputi nama lengkap, nama panggilan, usia, jenis kelamin, dan alamat tempat tinggal.
+• Keluarga inti terdiri atas ayah, ibu, dan anak (kakak dan adik). Ayah dan ibu bekerja mencari nafkah serta membimbing, sedangkan anak belajar dan membantu pekerjaan ringan.
+
+2. Aturan dan Kerja Sama di Lingkungan Rumah
+• Contoh aturan rumah: merapikan tempat tidur setelah bangun pagi, meletakkan sepatu pada raknya, meminta izin sebelum keluar rumah, dan merapikan mainan.
+• Kerja sama membersihkan rumah membuat pekerjaan terasa ringan dan mempererat kasih sayang keluarga.
+
+3. Ruangan Rumah & Rute Menuju Sekolah
+• Ruang tamu (menerima tamu), kamar tidur (istirahat), dapur (memasak), dan kamar mandi (membersihkan diri).
+• Mengenali rute perjalanan menuju sekolah beserta bangunan penting seperti warung, tempat ibadah, jembatan, dan persimpangan jalan."
+        },
+        2: {
+          judul: "Kelas 2 • Tetangga, Arah Mata Angin, Denah & Dokumen",
+          isi: "1. Hidup Rukun dan Kerja Sama dengan Tetangga
+• Tetangga adalah orang-orang yang rumahnya berdekatan dengan rumah kita.
+• Kerukunan bertetangga dijaga melalui saling menyapa, berbagi makanan, menjaga ketenangan, dan ikut gotong royong membersihkan lingkungan.
+
+2. Arah Mata Angin dan Denah Sederhana
+• Empat arah mata angin utama: Utara, Timur, Selatan, dan Barat.
+• Jika menghadap ke arah Matahari terbit (Timur), maka belakang adalah Barat, kiri adalah Utara, dan kanan adalah Selatan.
+• Denah adalah gambar sederhana yang menunjukkan letak ruangan atau jalan menuju suatu tempat.
+
+3. Konsep Waktu dan Dokumen Keluarga
+• Rangkaian waktu: masa lalu, masa kini, dan masa depan.
+• Dokumen penting keluarga: Kartu Keluarga (KK), Akta Kelahiran (mencatat nama dan tanggal lahir resmi), serta album foto."
+        },
+        3: {
+          judul: "Kelas 3 • Kenampakan Alam, Pemerintahan & Mata Pencaharian",
+          isi: "1. Kenampakan Alam dan Kenampakan Buatan
+• Kenampakan alam terbentuk secara alami: gunung, pegunungan, sungai, danau, lembah, dan pantai.
+• Kenampakan buatan sengaja dibangun manusia: waduk, bendungan, jalan raya, jembatan, pelabuhan, dan bandar udara.
+
+2. Struktur Pemerintahan Daerah
+• Susunan wilayah: RT → RW → Desa (dipimpin Kepala Desa dipilih warga) atau Kelurahan (dipimpin Lurah/ASN) → Kecamatan (Camat) → Kabupaten (Bupati) / Kota (Wali Kota) → Provinsi (Gubernur).
+
+3. Pengaruh Bentang Alam terhadap Mata Pencaharian
+• Dataran tinggi (suhu sejuk/dingin): petani sayuran, buah-buahan, dan perkebunan teh.
+• Dataran rendah: petani padi, pedagang, dan pekerja kantor/industri.
+• Pesisir pantai: nelayan, pembudidaya rumput laut, dan petambak garam."
+        },
+        4: {
+          judul: "Kelas 4 • Kerajaan Nusantara, Kearifan Lokal, Ekonomi & Norma",
+          isi: "1. Sejarah Kerajaan-Kerajaan di Nusantara
+• Kerajaan Hindu tertua: Kerajaan Kutai (Kalimantan Timur, Raja Mulawarman, bukti 7 Prasasti Yupa).
+• Kerajaan Buddha maritim: Kerajaan Sriwijaya (Sumatra, menguasai Selat Malaka). Kerajaan Majapahit mencapai puncak kejayaan pada masa Raja Hayam Wuruk dan Patih Gajah Mada.
+• Kerajaan Islam: Samudra Pasai, Demak, dan Gowa-Tallo.
+
+2. Keragaman Budaya & Kearifan Lokal
+• Kearifan lokal adalah nilai luhur turun-temurun untuk menjaga harmoni manusia dan alam, seperti sistem irigasi Subak di Bali dan tradisi Sasi di Maluku serta Papua.
+
+3. Kebutuhan, Kegiatan Ekonomi & Norma
+• Kebutuhan: primer (pokok: pangan, sandang, papan), sekunder (pelengkap: sepeda, alat sekolah), dan tersier (barang mewah).
+• Sistem barter (tukar barang) digantikan uang. Kegiatan ekonomi: produksi (menghasilkan), distribusi (menyalurkan), konsumsi (memakai).
+• Norma tertulis (UUD 1945, aturan lalu lintas) dan norma tidak tertulis (adat istiadat dengan sanksi moral)."
+        },
+        5: {
+          judul: "Kelas 5 • Geografi Indonesia, Fauna, Budaya & Kemerdekaan",
+          isi: "1. Letak Geografis dan Astronomis Indonesia
+• Letak geografis: posisi silang di antara Benua Asia & Australia serta Samudra Hindia & Pasifik (jalur pelayaran dan perdagangan strategis).
+• Letak astronomis: 6° LU – 11° LS (iklim tropis, 2 musim) dan 95° BT – 141° BT (3 zona waktu: WIB, WITA, WIT).
+
+2. Negara Maritim, Agraris & Persebaran Fauna
+• Persebaran fauna dibagi Garis Wallace dan Weber: Tipe Asiatis di barat (gajah, harimau, orangutan), Tipe Peralihan di tengah (komodo, anoa, babirusa), Tipe Australis di timur (kanguru pohon, kasuari, cenderawasih).
+
+3. Warisan Budaya & Perjuangan Kemerdekaan
+• Budaya benda (Candi Borobudur, keris, angklung, batik) & tak benda (Tari Saman, Pencak Silat, wayang). Akulturasi: perpaduan budaya tanpa menghilangkan ciri asli (Masjid Menara Kudus).
+• Perlawanan daerah (Diponegoro, Imam Bonjol, Pattimura, Cut Nyak Dien) → Budi Utomo (1908) → Sumpah Pemuda (28 Okt 1928) → Proklamasi 17 Agustus 1945."
+        },
+        6: {
+          judul: "Kelas 6 • Globalisasi, ASEAN, Lingkungan & Bela Negara",
+          isi: "1. Globalisasi dan Modernisasi
+• Globalisasi adalah mendunianya informasi, teknologi, budaya, dan perdagangan sehingga batas jarak dan waktu antarnegara terasa tipis.
+• Dampak positif: kemudahan mengakses buku digital, belajar bahasa asing, dan komunikasi cepat. Tantangan negatif: gaya hidup konsumtif, hoaks, dan lunturnya minat seni daerah.
+
+2. Peran Indonesia dalam Kerja Sama Internasional
+• Indonesia adalah salah satu dari 5 negara pendiri ASEAN (Deklarasi Bangkok, 8 Agustus 1967) bersama Malaysia, Filipina, Singapura, dan Thailand.
+• Aktif mengirimkan Pasukan Perdamaian Garuda (PBB) dan menjadi pelopor Gerakan Non-Blok (GNB).
+
+3. Isu Lingkungan Global & Cinta Tanah Air
+• Pemanasan global akibat emisi gas rumah kaca memicu mencairnya es kutub dan naiknya permukaan air laut. Solusinya melalui pembangunan berkelanjutan, hemat listrik, prinsip 3R, dan menanam pohon.
+• Bela negara pelajar: belajar sungguh-sungguh, bangga produk Indonesia, melestarikan budaya daerah, dan menggunakan media digital secara santun."
         }
       }
     };
@@ -1525,6 +1858,94 @@
           { q: "In 'How to Make a Cup of Hot Tea', what do we use to stir the tea?", opts: ["A fork", "A spoon", "A knife", "A plate"], ans: 1 },
           { q: "'First, pour water. Next, add sugar.' The word 'Next' means...", opts: ["Pertama", "Selanjutnya", "Terakhir", "Sebelumnya"], ans: 1 }
         ]
+      },
+      "IPA": {
+        1: [
+          { q: "Indra yang digunakan untuk membedakan rasa manis dan asin pada makanan adalah...", opts: ["Hidung", "Lidah", "Kulit", "Telinga"], ans: 1 },
+          { q: "Kegiatan berikut yang membantu mencegah kuman masuk ke tubuh sebelum makan adalah...", opts: ["Mencuci tangan dengan sabun", "Menonton televisi", "Langsung tidur", "Bermain tanah"], ans: 0 },
+          { q: "Manakah kelompok berikut yang semuanya merupakan makhluk hidup?", opts: ["Batu, ayam, dan rumput", "Kucing, pohon mangga, dan ikan", "Meja, burung, dan air", "Mobil, kelinci, dan bunga"], ans: 1 },
+          { q: "Di antara permukaan berikut, kelereng akan menggelinding paling cepat di atas...", opts: ["Karpet tebal", "Jalan berbatu", "Lantai keramik halus", "Pasir pantai"], ans: 2 },
+          { q: "Benda langit yang menjadi sumber utama cahaya dan panas pada siang hari adalah...", opts: ["Bulan", "Matahari", "Bintang kecil", "Awan"], ans: 1 }
+        ],
+        2: [
+          { q: "Bagian tumbuhan yang berfungsi menyerap air dari dalam tanah adalah...", opts: ["Daun", "Bunga", "Akar", "Buah"], ans: 2 },
+          { q: "Tahapan awal pertumbuhan tumbuhan mangga setelah biji ditanam di tanah lembap adalah menjadi...", opts: ["Buah", "Kecambah", "Bunga", "Pohon tua"], ans: 1 },
+          { q: "Sifat yang hanya dimiliki oleh benda padat adalah...", opts: ["Bentuknya tetap meski wadahnya diganti", "Mengalir ke tempat rendah", "Mengikuti bentuk wadah", "Selalu basah"], ans: 0 },
+          { q: "Sumber energi yang digunakan oleh senter agar dapat menyala tanpa kabel adalah...", opts: ["Angin", "Baterai", "Air", "Minyak goreng"], ans: 1 },
+          { q: "Bayangan tubuh kita di halaman sekolah akan tampak paling pendek pada waktu...", opts: ["Pukul 07.00 pagi", "Pukul 12.00 siang", "Pukul 16.30 sore", "Pukul 17.30 sore"], ans: 1 }
+        ],
+        3: [
+          { q: "Hewan berikut yang termasuk kelompok invertebrata adalah...", opts: ["Ikan mas", "Burung merpati", "Kupu-kupu", "Kelinci"], ans: 2 },
+          { q: "Urutan siklus hidup kupu-kupu yang benar adalah...", opts: ["Telur → nimfa → kupu-kupu", "Telur → ulat → kepompong → kupu-kupu", "Telur → kepompong → ulat → kupu-kupu", "Ulat → telur → kepompong → kupu-kupu"], ans: 1 },
+          { q: "Dalam ekosistem kolam, yang termasuk komponen biotik adalah...", opts: ["Air dan batu kerikil", "Ikan mas dan tanaman teratai", "Cahaya matahari dan udara", "Suhu air dan pasir"], ans: 1 },
+          { q: "Energi yang dihasilkan ketika seseorang memetik senar gitar adalah energi...", opts: ["Panas", "Cahaya", "Bunyi", "Kimia"], ans: 2 },
+          { q: "Bentang alam berupa cekungan luas di daratan yang terisi oleh air tawar disebut...", opts: ["Lembah", "Danau", "Selat", "Tanjung"], ans: 1 }
+        ],
+        4: [
+          { q: "Gas yang dilepaskan tumbuhan ke udara sebagai hasil fotosintesis adalah...", opts: ["Karbon dioksida", "Nitrogen", "Oksigen", "Metana"], ans: 2 },
+          { q: "Munculnya titik-titik air di bagian luar gelas yang berisi es batu merupakan peristiwa...", opts: ["Menguap", "Mencair", "Mengembun", "Menyublim"], ans: 2 },
+          { q: "Buah kelapa yang sudah tua jatuh ke tanah karena pengaruh gaya...", opts: ["Gaya pegas", "Gaya magnet", "Gaya gravitasi", "Gaya listrik"], ans: 2 },
+          { q: "Peralatan rumah tangga yang mengubah energi listrik menjadi energi gerak adalah...", opts: ["Setrika", "Blender", "Lampu LED", "Kompor listrik"], ans: 1 },
+          { q: "Kelompok sumber daya alam yang tidak dapat diperbarui adalah...", opts: ["Air, udara, dan sinar matahari", "Batu bara, minyak bumi, dan emas", "Ikan, kayu jati, dan padi", "Angin, tanah, dan karet"], ans: 1 }
+        ],
+        5: [
+          { q: "Bagian mata yang berfungsi mengatur besar kecilnya pupil sesuai intensitas cahaya adalah...", opts: ["Retina", "Iris", "Kornea", "Saraf optik"], ans: 1 },
+          { q: "Bagian telinga dalam berbentuk seperti rumah siput yang berisi cairan dan ujung saraf pendengaran adalah...", opts: ["Gendang telinga", "Saluran Eustachius", "Koklea", "Daun telinga"], ans: 2 },
+          { q: "Pada rantai makanan 'Padi → Tikus → Ular → Elang', yang berperan sebagai konsumen tingkat II adalah...", opts: ["Padi", "Tikus", "Ular", "Elang"], ans: 2 },
+          { q: "Penyerapan sebagian besar sari-sari makanan ke dalam aliran darah berlangsung di...", opts: ["Lambung", "Usus halus", "Usus besar", "Kerongkongan"], ans: 1 },
+          { q: "Tahapan siklus air ketika air laut dan sungai menguap akibat panas Matahari disebut...", opts: ["Presipitasi", "Infiltrasi", "Evaporasi", "Kondensasi"], ans: 2 }
+        ],
+        6: [
+          { q: "Sendi yang memungkinkan gerakan ke segala arah seperti pada hubungan tulang lengan atas dan gelang bahu adalah...", opts: ["Sendi engsel", "Sendi putar", "Sendi peluru", "Sendi geser"], ans: 2 },
+          { q: "Tanaman stroberi dan pegagan berkembang biak secara vegetatif alami menggunakan...", opts: ["Umbi lapis", "Geragih (stolon)", "Spora", "Tunas adventif"], ans: 1 },
+          { q: "Kemampuan cicak memutuskan ekornya saat terancam predator disebut...", opts: ["Mimikri", "Hibernasi", "Autotomi", "Ekolokasi"], ans: 2 },
+          { q: "Sumber energi terbarukan yang memanfaatkan panas dari dalam perut Bumi disebut energi...", opts: ["Biomassa", "Geotermal (panas bumi)", "Bayu", "Nuklir"], ans: 1 },
+          { q: "Planet yang dikenal memiliki cincin es dan batuan yang paling besar serta jelas terlihat dari Bumi adalah...", opts: ["Mars", "Venus", "Saturnus", "Neptunus"], ans: 2 }
+        ]
+      },
+      "IPS": {
+        1: [
+          { q: "Siapa sajakah yang termasuk anggota keluarga inti di rumah?", opts: ["Paman, bibi, dan sepupu", "Ayah, ibu, dan anak", "Kakek, nenek, dan tetangga", "Teman sekolah dan guru"], ans: 1 },
+          { q: "Sikap yang mencerminkan kerja sama menjaga kebersihan di rumah adalah...", opts: ["Membiarkan mainan berserakan setelah selesai bermain", "Membantu ibu menyapu lantai dan merapikan tempat tidur", "Menonton televisi hingga larut malam tanpa belajar", "Mencoret-coret dinding kamar"], ans: 1 },
+          { q: "Bagian rumah yang digunakan untuk menerima tamu yang datang berkunjung adalah...", opts: ["Dapur", "Kamar mandi", "Ruang tamu", "Gudang"], ans: 2 },
+          { q: "Contoh aturan yang baik dilakukan sebelum keluar rumah adalah...", opts: ["Langsung berlari keluar tanpa pamit", "Meminta izin kepada orang tua terlebih dahulu", "Melempar sepatu di depan pintu", "Membiarkan pintu terbuka lebar"], ans: 1 },
+          { q: "Keterangan pribadi seperti nama lengkap, usia, dan alamat rumah disebut...", opts: ["Jadwal pelajaran", "Identitas diri", "Rute perjalanan", "Denah rumah"], ans: 1 }
+        ],
+        2: [
+          { q: "Jika kita menghadap ke arah terbitnya matahari di pagi hari (Timur), maka arah di belakang punggung kita adalah...", opts: ["Utara", "Selatan", "Barat", "Tenggara"], ans: 2 },
+          { q: "Gambar sederhana yang memudahkan kita menemukan letak ruang kelas atau rumah teman disebut...", opts: ["Denah", "Jadwal piket", "Poster", "Kalender"], ans: 0 },
+          { q: "Contoh dokumen resmi yang mencatat identitas dan tanggal lahir seorang anak sejak bayi adalah...", opts: ["Tiket bus", "Akta kelahiran", "Struk belanja", "Kartu permainan"], ans: 1 },
+          { q: "Kegiatan bekerja bersama-sama secara sukarela dengan warga sekitar membersihkan selokan disebut...", opts: ["Perlombaan", "Gotong royong", "Berdagang", "Bertamasya"], ans: 1 },
+          { q: "Empat arah mata angin utama pada peta dan denah terdiri atas...", opts: ["Utara, Timur, Selatan, Barat", "Atas, Bawah, Kiri, Kanan", "Pagi, Siang, Sore, Malam", "Tengah, Pinggir, Depan, Belakang"], ans: 0 }
+        ],
+        3: [
+          { q: "Perhatikan daftar berikut: (1) Sungai, (2) Waduk, (3) Gunung, (4) Pelabuhan. Manakah yang termasuk kenampakan buatan?", opts: ["(1) dan (3)", "(2) dan (4)", "(1) dan (4)", "(1) dan (2)"], ans: 1 },
+          { q: "Wilayah administrasi setingkat Kecamatan dipimpin oleh seorang...", opts: ["Camat", "Lurah", "Gubernur", "Bupati"], ans: 0 },
+          { q: "Sebagian besar penduduk yang tinggal di daerah dataran tinggi seperti Dieng dan Puncak bermata pencaharian sebagai...", opts: ["Nelayan ikan laut", "Petani sayuran dan perkebunan teh", "Pengrajin perahu layar", "Petambak garam"], ans: 1 },
+          { q: "Kepala pemerintahan yang memimpin wilayah administrasi Kabupaten disebut...", opts: ["Wali Kota", "Bupati", "Camat", "Kepala Desa"], ans: 1 },
+          { q: "Masyarakat di daerah pesisir pantai umumnya bekerja sebagai...", opts: ["Petani teh", "Nelayan dan petambak garam", "Pekerja tambang batu bara", "Petani sayuran dataran tinggi"], ans: 1 }
+        ],
+        4: [
+          { q: "Bukti sejarah utama yang menunjukkan keberadaan Kerajaan Kutai sebagai kerajaan Hindu tertua di Indonesia adalah...", opts: ["Candi Borobudur", "Prasasti Yupa", "Masjid Agung Demak", "Candi Prambanan"], ans: 1 },
+          { q: "Pengrajin kayu yang mengolah papan menjadi meja dan kursi belajar sedang melakukan kegiatan ekonomi berupa...", opts: ["Produksi", "Distribusi", "Konsumsi", "Barter"], ans: 0 },
+          { q: "Kebutuhan utama manusia yang harus dipenuhi terlebih dahulu agar dapat bertahan hidup (sandang, pangan, papan) disebut kebutuhan...", opts: ["Tersier", "Sekunder", "Primer", "Mewah"], ans: 2 },
+          { q: "Sistem pengairan sawah terasering yang merupakan kearifan lokal masyarakat Bali adalah...", opts: ["Sasi", "Subak", "Ngaben", "Sekaten"], ans: 1 },
+          { q: "Sistem perdagangan tukar-menukar barang secara langsung sebelum ditemukannya uang disebut...", opts: ["Konsumsi", "Barter", "Distribusi", "Ekspor"], ans: 1 }
+        ],
+        5: [
+          { q: "Keuntungan utama letak geografis Indonesia yang berada di antara dua benua dan dua samudra bagi bidang ekonomi adalah...", opts: ["Indonesia mengalami empat musim setiap tahun", "Indonesia menjadi jalur persimpangan perdagangan dan pelayaran internasional", "Seluruh wilayah Indonesia memiliki zona waktu yang sama", "Indonesia tidak memiliki wilayah laut"], ans: 1 },
+          { q: "Hewan endemik seperti komodo dan anoa termasuk kelompok fauna Indonesia bagian tengah yang disebut tipe...", opts: ["Asiatis", "Peralihan", "Australis", "Endemik Barat"], ans: 1 },
+          { q: "Manakah pasangan warisan budaya tak benda asal Indonesia yang telah diakui dunia?", opts: ["Candi Prambanan dan Keris", "Tari Saman dan Pencak Silat", "Benteng Rotterdam dan Arca", "Candi Borobudur dan Batik"], ans: 1 },
+          { q: "Organisasi pergerakan nasional modern pertama yang berdiri pada tahun 1908 adalah...", opts: ["Sumpah Pemuda", "Budi Utomo", "ASEAN", "Gerakan Non-Blok"], ans: 1 },
+          { q: "Garis khayal biogeografi yang membagi persebaran fauna Indonesia menjadi tiga zona adalah...", opts: ["Garis Khatulistiwa dan Bujur", "Garis Wallace dan Garis Weber", "Garis Lintang Utara dan Selatan", "Garis Waktu WIB dan WIT"], ans: 1 }
+        ],
+        6: [
+          { q: "Sikap bijak pelajar dalam menghadapi arus globalisasi budaya asing yang masuk melalui internet adalah...", opts: ["Meniru seluruh gaya hidup luar negeri tanpa menyaringnya", "Menolak seluruh perkembangan teknologi komunikasi modern", "Menyaring budaya asing sesuai nilai Pancasila serta tetap melestarikan budaya bangsa", "Melupakan kesenian daerah sendiri"], ans: 2 },
+          { q: "Organisasi kerja sama regional di kawasan Asia Tenggara di mana Indonesia menjadi salah satu negara pendirinya adalah...", opts: ["ASEAN", "Uni Eropa", "OPEC", "NATO"], ans: 0 },
+          { q: "Tindakan nyata yang dapat dilakukan siswa sekolah dasar untuk mengurangi dampak pemanasan global adalah...", opts: ["Membiarkan lampu dan kipas angin kelas menyala saat jam pulang", "Menghemat penggunaan listrik, mengurangi sampah plastik, dan menanam pohon", "Membakar sampah plastik di halaman sekolah setiap hari", "Menggunakan plastik sekali pakai setiap saat"], ans: 1 },
+          { q: "Deklarasi yang menandai berdirinya ASEAN pada tanggal 8 Agustus 1967 adalah...", opts: ["Deklarasi Djuanda", "Deklarasi Bangkok", "Sumpah Pemuda", "Konferensi Asia Afrika"], ans: 1 },
+          { q: "Pembangunan yang memenuhi kebutuhan masa kini tanpa merusak kemampuan lingkungan bagi generasi masa depan disebut...", opts: ["Industrialisasi cepat", "Pembangunan berkelanjutan", "Modernisasi budaya", "Perdagangan bebas"], ans: 1 }
+        ]
       }
     };
 
@@ -1606,6 +2027,70 @@
           { topik: "Irregular Past Verbs", q: "Apa bentuk Verb 2 dari Go, Eat, Buy, dan See?", a: "Go → Went, Eat → Ate, Buy → Bought, See → Saw." },
           { topik: "Simple Future Tense", q: "Bagaimana menyatakan rencana masa depan dalam Bahasa Inggris?", a: "Gunakan 'will + Verb 1' atau 'am/is/are going to + Verb 1' (contoh: We will go to Bali)." }
         ]
+      },
+      "IPA": {
+        1: [
+          { topik: "Pancaindra Manusia", q: "Sebutkan kelima pancaindra manusia beserta fungsinya!", a: "Mata (melihat), telinga (mendengar), hidung (membau), lidah (mengecap), dan kulit (meraba)." },
+          { topik: "Makhluk Hidup & Benda Mati", q: "Apa perbedaan utama antara makhluk hidup dan benda mati?", a: "Makhluk hidup dapat bernapas, tumbuh, bergerak sendiri, makan, dan berkembang biak; benda mati tidak." },
+          { topik: "Gerak Benda & Cuaca", q: "Mengapa bola lebih mudah bergerak dibanding balok kayu saat didorong?", a: "Karena bola berbentuk bulat sehingga dapat menggelinding dengan gesekan yang lebih kecil." }
+        ],
+        2: [
+          { topik: "Bagian Tubuh Hewan", q: "Apa fungsi sirip pada tubuh ikan?", a: "Membantu ikan berenang, bergerak maju, dan menjaga keseimbangan di dalam air." },
+          { topik: "Wujud Benda Cair", q: "Bagaimana sifat bentuk benda cair saat dipindahkan dari botol ke gelas?", a: "Bentuknya berubah menyerupai gelas, tetapi jumlah (volumenya) tetap sama." },
+          { topik: "Matahari & Bayangan", q: "Jika Matahari berada di sebelah timur pada pagi hari, ke arah mana bayangan kita jatuh?", a: "Ke arah barat (berlawanan dengan arah datangnya cahaya Matahari)." }
+        ],
+        3: [
+          { topik: "Vertebrata & Invertebrata", q: "Apa perbedaan hewan vertebrata dan invertebrata?", a: "Vertebrata memiliki tulang belakang, sedangkan invertebrata tidak memiliki tulang belakang." },
+          { topik: "Metamorfosis", q: "Tahap apa yang membedakan metamorfosis sempurna dan tidak sempurna?", a: "Tahap pupa (kepompong), yang hanya ada pada metamorfosis sempurna." },
+          { topik: "Komponen Ekosistem", q: "Berikan 3 contoh komponen abiotik dalam ekosistem sawah!", a: "Air, tanah lumpur, cahaya matahari, dan udara." }
+        ],
+        4: [
+          { topik: "Fotosintesis", q: "Apa saja bahan dan hasil utama proses fotosintesis?", a: "Bahan: air, karbon dioksida, dan cahaya matahari (dibantu klorofil). Hasil: glukosa (makanan) dan oksigen." },
+          { topik: "Perubahan Wujud Zat", q: "Perubahan wujud apa yang terjadi saat kapur barus di lemari lama-kelamaan habis?", a: "Menyublim (perubahan wujud dari padat langsung menjadi gas)." },
+          { topik: "Gaya & Pelestarian Alam", q: "Mengapa ban sepeda dibuat beralur kasar, dan apa itu reboisasi?", a: "Alur ban memperbesar gaya gesek agar tidak tergelincir; reboisasi adalah penanaman kembali hutan gundul." }
+        ],
+        5: [
+          { topik: "Sifat Cahaya & Bunyi", q: "Mengapa pensil dalam gelas berisi air terlihat patah, dan mengapa bunyi tak terdengar di luar angkasa?", a: "Pensil tampak patah karena pembiasan cahaya; bunyi tak terdengar di luar angkasa karena ruang hampa tanpa medium." },
+          { topik: "Rantai Makanan & Magnet", q: "Apa peran dekomposer dalam ekosistem, dan bagaimana sifat dua kutub utara magnet?", a: "Dekomposer menguraikan sisa makhluk hidup menjadi unsur hara; dua kutub senama akan tolak-menolak." },
+          { topik: "Pernapasan & Siklus Air", q: "Di mana pertukaran O₂ dan CO₂ terjadi, serta apa itu kondensasi?", a: "Pertukaran gas di alveolus paru-paru; kondensasi adalah pengembunan uap air menjadi awan." }
+        ],
+        6: [
+          { topik: "Sistem Gerak & Adaptasi", q: "Mengapa otot disebut alat gerak aktif, dan mengapa daun kaktus berbentuk duri?", a: "Otot berkontraksi menggerakkan tulang (pasif); duri kaktus mengurangi penguapan air di gurun." },
+          { topik: "Rangkaian Listrik", q: "Mengapa instalasi lampu di rumah umumnya menggunakan rangkaian paralel?", a: "Agar setiap lampu dapat dinyalakan/dimatikan secara terpisah tanpa memadamkan lampu lain, serta nyalanya sama terang." },
+          { topik: "Gerhana & Tata Surya", q: "Bagaimana posisi saat Gerhana Bulan total, dan apa planet terdekat & terbesar?", a: "Gerhana Bulan: Matahari – Bumi – Bulan. Planet terdekat Matahari adalah Merkurius; terbesar adalah Jupiter." }
+        ]
+      },
+      "IPS": {
+        1: [
+          { topik: "Identitas Diri", q: "Apa yang dimaksud dengan Identitas Diri?", a: "Ciri dan keterangan pribadi yang membedakan seseorang dengan orang lain, meliputi nama, jenis kelamin, tanggal lahir, dan alamat rumah." },
+          { topik: "Keluarga Inti", q: "Siapa saja yang termasuk dalam Keluarga Inti?", a: "Unit sosial terkecil dalam masyarakat yang tinggal bersama dan terdiri atas ayah, ibu, serta anak." },
+          { topik: "Aturan & Rute Perjalanan", q: "Apa perbedaan Aturan Rumah dan Rute Perjalanan?", a: "Aturan rumah adalah tata tertib agar keluarga rukun; rute perjalanan adalah jalur jalan dari satu tempat ke tempat lain." }
+        ],
+        2: [
+          { topik: "Denah & Arah Mata Angin", q: "Apa itu Denah dan sebutkan 4 arah mata angin utama!", a: "Denah adalah gambar sederhana petunjuk letak ruangan/jalan; 4 arah mata angin utama adalah Utara, Timur, Selatan, dan Barat." },
+          { topik: "Gotong Royong", q: "Apa arti kegiatan Gotong Royong di masyarakat?", a: "Bekerja bersama-sama secara sukarela dengan warga sekitar untuk menyelesaikan pekerjaan demi kepentingan bersama." },
+          { topik: "Dokumen Keluarga", q: "Sebutkan contoh Dokumen Keluarga yang penting!", a: "Surat atau catatan penting bukti peristiwa keluarga, seperti Kartu Keluarga (KK), akta kelahiran, dan album foto." }
+        ],
+        3: [
+          { topik: "Kenampakan Alam & Buatan", q: "Apa perbedaan Kenampakan Alam dan Kenampakan Buatan?", a: "Kenampakan alam terbentuk alami (gunung, sungai, selat); kenampakan buatan dibangun manusia (waduk, bendungan, bandara)." },
+          { topik: "Lurah vs Kepala Desa", q: "Apa perbedaan Lurah dan Kepala Desa?", a: "Lurah adalah ASN yang ditunjuk pemerintah memimpin Kelurahan, sedangkan Kepala Desa dipilih langsung oleh warga Desa." },
+          { topik: "Bupati vs Wali Kota", q: "Apa perbedaan wilayah yang dipimpin Bupati dan Wali Kota?", a: "Bupati memimpin wilayah administrasi Kabupaten, sedangkan Wali Kota memimpin wilayah administrasi Kota." }
+        ],
+        4: [
+          { topik: "Kerajaan Kutai & Sriwijaya", q: "Apa keistimewaan Kerajaan Kutai dan Kerajaan Sriwijaya?", a: "Kutai adalah kerajaan Hindu tertua di Indonesia (bukti Prasasti Yupa); Sriwijaya adalah kerajaan maritim Buddha penguasa Selat Malaka." },
+          { topik: "Kearifan Lokal & Barter", q: "Apa yang dimaksud dengan Kearifan Lokal dan Barter?", a: "Kearifan lokal adalah tradisi turun-temurun pelestari alam (Subak, Sasi); barter adalah tukar-menukar barang sebelum ada uang." },
+          { topik: "Produksi, Distribusi, Konsumsi", q: "Jelaskan perbedaan Produksi, Distribusi, dan Konsumsi!", a: "Produksi: menghasilkan barang; Distribusi: menyalurkan barang ke pembeli; Konsumsi: menggunakan atau menghabiskan nilai guna barang." }
+        ],
+        5: [
+          { topik: "Letak Geografis Indonesia", q: "Bagaimana Letak Geografis wilayah Indonesia?", a: "Berada di posisi silang antara dua benua (Asia dan Australia) dan dua samudra (Hindia dan Pasifik)." },
+          { topik: "Garis Wallace dan Weber", q: "Apa fungsi Garis Wallace dan Garis Weber?", a: "Garis khayal biogeografi yang membagi persebaran fauna Indonesia menjadi tiga zona: Asiatis (barat), Peralihan (tengah), dan Australis (timur)." },
+          { topik: "Budaya Benda, Tak Benda & Akulturasi", q: "Apa perbedaan Warisan Budaya Benda, Tak Benda, dan Akulturasi?", a: "Benda berwujud fisik (candi, gamelan); Tak Benda berupa tradisi/seni (tari, pencak silat); Akulturasi adalah percampuran budaya tanpa menghilangkan ciri asli." }
+        ],
+        6: [
+          { topik: "Globalisasi", q: "Apa yang dimaksud dengan Globalisasi?", a: "Proses integrasi internasional yang membuat pertukaran informasi, budaya, teknologi, dan perdagangan antarnegara berlangsung cepat tanpa batas wilayah." },
+          { topik: "ASEAN", q: "Kapan ASEAN didirikan dan apa tujuannya?", a: "Perhimpunan bangsa-bangsa Asia Tenggara yang didirikan di Bangkok pada 8 Agustus 1967 untuk memperkuat kerja sama ekonomi, sosial, dan budaya regional." },
+          { topik: "Pembangunan Berkelanjutan & Pemanasan Global", q: "Apa arti Pembangunan Berkelanjutan dan Pemanasan Global?", a: "Pembangunan berkelanjutan memenuhi kebutuhan masa kini tanpa mengorbankan generasi mendatang; pemanasan global adalah naiknya suhu bumi akibat gas rumah kaca." }
+        ]
       }
     };
 
@@ -1680,20 +2165,19 @@
     }
 
     // =========================================================================
-    // AUTH LOGIC
+    // AUTH LOGIC (Masuk = Akun Tersimpan, Daftar = Dino Lompat-lompat)
     // =========================================================================
-    function initAuthScreen() {
+    function renderAuthLeftPanel() {
       const all = loadAccounts();
       const keys = Object.keys(all);
       const savedContainer = document.getElementById("auth-saved-container");
+      const showSavedAccounts = !isRegisterMode && keys.length > 0;
 
-      if (keys.length === 0) {
-        setAuthMode(true);
+      if (!showSavedAccounts) {
         savedContainer.style.overflowY = "hidden";
         savedContainer.style.justifyContent = "center";
         savedContainer.innerHTML = `<div class="auth-dino-hero">${renderDinoHTML(null, "anim-jumping")}</div>`;
       } else {
-        setAuthMode(false);
         savedContainer.style.overflowY = "auto";
         savedContainer.style.justifyContent = "flex-start";
         savedContainer.innerHTML = `<div style="width: 100%; color: var(--yellow-fill); font-size: 12px; font-weight: 700;">Akun Tersimpan (Tap untuk masuk):</div>` +
@@ -1713,6 +2197,12 @@
       }
     }
 
+    function initAuthScreen() {
+      const all = loadAccounts();
+      const keys = Object.keys(all);
+      setAuthMode(keys.length === 0);
+    }
+
     function setAuthMode(register) {
       isRegisterMode = register;
       document.getElementById("tab-register").classList.toggle("active", register);
@@ -1721,6 +2211,7 @@
       document.getElementById("auth-form-title").textContent = register ? "Buat Akun Baru" : "Masuk Akun";
       document.getElementById("auth-submit-btn").textContent = register ? "Buat Akun & Mulai Belajar" : "Masuk Sekarang";
       document.getElementById("auth-error").textContent = "";
+      renderAuthLeftPanel();
     }
 
     function quickLogin(uname) {
@@ -2396,7 +2887,7 @@
       const scores = Object.values(currentUser.quizScores || {});
       const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
 
-      document.getElementById("stat-total-materi").textContent = `${completedCount} / 18 Modul`;
+      document.getElementById("stat-total-materi").textContent = `${completedCount} / 30 Modul`;
       document.getElementById("stat-avg-quiz").textContent = `${avgScore} Poin`;
 
       document.getElementById("profile-kelas-filters").innerHTML =
